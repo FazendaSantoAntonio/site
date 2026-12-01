@@ -4,6 +4,7 @@ import Image from "next/image";
 import { supabase } from "../../../../config/supabase";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { CATEGORIAS } from "../../../lib/categorias";
+import { comprimirImagem, formatarTamanho } from "../../../lib/comprimirImagem";
 import { faUpload, faTrash, faSpinner } from "@fortawesome/free-solid-svg-icons";
 
 export default function ProductForm({ initialData, onSubmit, submitLabel }) {
@@ -22,6 +23,7 @@ export default function ProductForm({ initialData, onSubmit, submitLabel }) {
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [info, setInfo] = useState("");
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -29,22 +31,37 @@ export default function ProductForm({ initialData, onSubmit, submitLabel }) {
   };
 
   const handleUpload = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const arquivos = Array.from(e.target.files ?? []);
+    e.target.value = ""; // permite escolher a mesma foto de novo
+    if (arquivos.length === 0) return;
     setUploading(true);
     setError("");
+    setInfo("");
 
-    const path = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.\-_]/g, "")}`;
-    const { error: uploadError } = await supabase.storage.from("produtos").upload(path, file);
-
-    if (uploadError) {
-      setError("Erro ao enviar imagem: " + uploadError.message);
-      setUploading(false);
-      return;
+    let antes = 0;
+    let depois = 0;
+    const urls = [];
+    for (const original of arquivos) {
+      try {
+        const { arquivo, original: tamOriginal, final } = await comprimirImagem(original);
+        const nome = arquivo.name.replace(/[^a-zA-Z0-9.\-_]/g, "") || "foto";
+        const path = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${nome}`;
+        const { error: uploadError } = await supabase.storage
+          .from("produtos")
+          .upload(path, arquivo, { cacheControl: "31536000" });
+        if (uploadError) throw new Error(uploadError.message);
+        urls.push(supabase.storage.from("produtos").getPublicUrl(path).data.publicUrl);
+        antes += tamOriginal;
+        depois += final;
+      } catch (err) {
+        setError(`Erro ao enviar "${original.name}": ${err.message}`);
+      }
     }
 
-    const { data } = supabase.storage.from("produtos").getPublicUrl(path);
-    setForm((f) => ({ ...f, imagens: [...f.imagens, data.publicUrl] }));
+    if (urls.length) {
+      setForm((f) => ({ ...f, imagens: [...f.imagens, ...urls] }));
+      setInfo(`Foto otimizada automaticamente: ${formatarTamanho(antes)} → ${formatarTamanho(depois)}.`);
+    }
     setUploading(false);
   };
 
@@ -183,10 +200,14 @@ export default function ProductForm({ initialData, onSubmit, submitLabel }) {
           ))}
           <label className="flex h-20 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-cardBorder text-primary/70 hover:border-gold hover:text-terracotta">
             {uploading ? <FontAwesomeIcon icon={faSpinner} className="animate-spin" /> : <FontAwesomeIcon icon={faUpload} />}
-            <span className="text-xs">{uploading ? "Enviando..." : "Adicionar"}</span>
-            <input type="file" accept="image/*" onChange={handleUpload} disabled={uploading} className="hidden" />
+            <span className="text-xs">{uploading ? "Otimizando..." : "Adicionar"}</span>
+            <input type="file" accept="image/*" multiple onChange={handleUpload} disabled={uploading} className="hidden" />
           </label>
         </div>
+        <p className="mt-2 text-xs text-primary/70">
+          Pode enviar a foto direto da câmera: o site reduz o tamanho sozinho. A primeira foto é a capa.
+        </p>
+        {info && <p className="mt-1 text-xs text-olive" role="status">{info}</p>}
       </div>
 
       <label className="flex items-center gap-2 text-sm text-primary">
