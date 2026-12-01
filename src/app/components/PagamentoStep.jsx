@@ -11,7 +11,8 @@ import {
   faArrowRotateRight, faCircleCheck, faTriangleExclamation, faArrowLeft, faArrowRight,
 } from "@fortawesome/free-solid-svg-icons";
 
-const PIX_CHAVE = process.env.NEXT_PUBLIC_PIX_CHAVE || "62989928000106";
+// Sem chave configurada o Pix fica indisponível (nunca usamos uma chave padrão no código).
+const PIX_CHAVE = (process.env.NEXT_PUBLIC_PIX_CHAVE || "").trim();
 // Pagar.me só é oferecido quando a chave pública está configurada.
 const PAGARME_ATIVO = !!process.env.NEXT_PUBLIC_PAGARME_PUBLIC_KEY;
 const PIX_NOME = "Queijo Fazenda Santo Antônio";
@@ -334,16 +335,18 @@ export default function PagamentoStep({ order, profileCpf }) {
               disabled={processando}
               onClick={() => criarPagamento("boleto")}
             />
-            <button onClick={gerarPixEstatico} className="self-center text-xs font-semibold text-terracotta underline">
-              Prefiro pagar com Pix e enviar o comprovante
-            </button>
+            {PIX_CHAVE && (
+              <button onClick={gerarPixEstatico} className="self-center text-xs font-semibold text-terracotta underline">
+                Prefiro pagar com Pix e enviar o comprovante
+              </button>
+            )}
           </>
         ) : (
           <OpcaoPagamento
             icon={faQrcode}
             titulo="Pix"
             detalhe="QR Code e copia e cola · confirmação após o comprovante"
-            destaque="Disponível"
+            destaque={PIX_CHAVE ? "Disponível" : "Indisponível"}
             onClick={gerarPixEstatico}
           />
         )}
