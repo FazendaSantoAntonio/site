@@ -52,7 +52,7 @@ export default function CarrosselDetalhes() {
         modules={[Autoplay, Navigation, Pagination]}
         className="heroSwiper"
       >
-        {slides.map((slide) => (
+        {slides.map((slide, index) => (
           <SwiperSlide key={slide.src}>
             <div className="relative h-[70vh] min-h-[420px] w-full md:h-[88vh]">
               <Image
@@ -63,15 +63,20 @@ export default function CarrosselDetalhes() {
                 sizes="100vw"
                 className="object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-primary/70 via-primary/10 to-transparent" />
+              <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(42,27,20,0.75), rgba(42,27,20,0.15) 55%, rgba(42,27,20,0.25))" }} />
               <div className="container-page absolute inset-0 flex flex-col items-start justify-end pb-20 md:pb-28">
-                <div className="max-w-2xl rounded-2xl bg-primary/55 p-6 backdrop-blur-sm md:p-8">
-                  <span className="eyebrow mb-3 text-gold">{slide.eyebrow}</span>
-                  <h1 className="font-display text-3xl italic text-cream md:text-5xl">
-                    {slide.title}
-                  </h1>
+                <div className="hero-panel hero-rise max-w-2xl rounded-2xl p-6 shadow-card md:p-10">
+                  <span className="eyebrow mb-3 block" style={{ color: "#E2C285" }}>{slide.eyebrow}</span>
+                  {(() => {
+                    const Titulo = index === 0 ? "h1" : "h2";
+                    return (
+                      <Titulo className="font-display text-3xl italic leading-tight text-cream md:text-5xl">
+                        {slide.title}
+                      </Titulo>
+                    );
+                  })()}
                   <p
-                    className="mt-4 max-w-lg font-sans text-sm text-cream/90 md:text-base"
+                    className="mt-4 max-w-lg font-sans text-sm leading-relaxed text-cream md:text-base"
                     dangerouslySetInnerHTML={{ __html: slide.text }}
                   />
                   <Link href={slide.cta.href} className="btn-gold mt-6">

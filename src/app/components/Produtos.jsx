@@ -97,9 +97,22 @@ function DatabaseRead({ currentPage, itemsPerPage, produto, loading }) {
 
   if (pageItems.length === 0) {
     return (
-      <p className="py-10 text-center text-primary/60">
-        Nenhum produto disponível no momento. Volte em breve!
-      </p>
+      <div className="flex flex-col items-center gap-3 py-10 text-center">
+        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-xl text-gold">
+          <FontAwesomeIcon icon={faAward} />
+        </span>
+        <p className="font-display text-xl text-primary">Estamos preparando a vitrine</p>
+        <p className="max-w-sm text-sm text-primary/60">
+          Nossos queijos artesanais chegam em breve. Enquanto isso, fale com a gente pelo WhatsApp.
+        </p>
+        <Link
+          href="https://wa.me/5535998647172"
+          target="_blank"
+          className="btn-primary mt-2"
+        >
+          Falar no WhatsApp
+        </Link>
+      </div>
     );
   }
 
@@ -168,6 +181,7 @@ export default function Produtos() {
       <div className="container-page flex flex-col items-center">
         <span className="eyebrow">Nossa produção</span>
         <h2 className="section-title mt-2 text-center">Produtos</h2>
+        <span className="ornament" aria-hidden="true">✦</span>
         <p className="mt-3 max-w-xl text-center text-primary/60">
           Queijos maturados, defumados e temperados &mdash; feitos à mão, com
           leite cru e muito cuidado.

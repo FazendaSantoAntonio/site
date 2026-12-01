@@ -1,4 +1,5 @@
 import Footer from './components/Footer'
+import WhatsAppFlutuante from './components/WhatsAppFlutuante'
 import NavBar from './components/NavBar'
 import '../app/styles/globals.css'
 import '@fortawesome/fontawesome-svg-core/styles.css'
@@ -25,7 +26,11 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="pt-br">
+    <html lang="pt-br" style={{ colorScheme: 'light' }}>
+      <head>
+        <meta name="color-scheme" content="light" />
+        <meta name="theme-color" content="#2A1B14" />
+      </head>
       <body
         className={`${display.variable} ${sans.variable} min-h-screen bg-light font-sans text-primary`}
       >
@@ -34,6 +39,7 @@ export default function RootLayout({ children }) {
             <NavBar />
             {children}
             <Footer />
+            <WhatsAppFlutuante />
           </CartProvider>
         </AuthProvider>
       </body>

@@ -2,9 +2,31 @@
 @tailwind components;
 @tailwind utilities;
 
+/* O site é claro por design: impede que o navegador/extensões forcem um
+   "modo escuro" automático que quebra o contraste. */
+:root {
+  color-scheme: light;
+}
+
 html {
   overflow-x: hidden;
   scroll-behavior: smooth;
+}
+
+:focus-visible {
+  outline: 2px solid #c7a15a;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: #c7a15a;
+  color: #2a1b14;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal, .hero-rise { animation: none !important; transition: none !important; opacity: 1 !important; transform: none !important; }
 }
 
 body {
@@ -30,7 +52,45 @@ body {
   background: #bd5b2c;
 }
 
+/* Aparecer ao rolar (aplicado por <Reveal>) */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+.hero-rise {
+  animation: hero-rise 0.9s ease both;
+}
+
 @layer components {
+  /* Cores escritas por extenso (sem depender de classes geradas pelo
+     Tailwind) para o painel do hero nunca ficar sem fundo. */
+  .hero-panel {
+    background: linear-gradient(135deg, rgba(42, 27, 20, 0.82), rgba(42, 27, 20, 0.62));
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(199, 161, 90, 0.35);
+    color: #fbf3e6;
+  }
+
+  .ornament {
+    @apply mx-auto mt-4 flex items-center justify-center gap-3 text-gold;
+  }
+  .ornament::before,
+  .ornament::after {
+    content: "";
+    @apply h-px w-12 bg-gold/60;
+  }
+
   .container-page {
     @apply mx-auto w-full max-w-6xl px-5 md:px-8;
   }
