@@ -8,23 +8,32 @@
 // preço do frete NUNCA vir do navegador.
 import { supabaseAdmin } from "./servidor";
 import { cotarCorreiosNaSuperFrete, superfreteAtivo } from "./superfrete";
-import { pesoUnitario, precoUnitario } from "./preco";
+import { pesoUnitario, precoUnitario, vendidoPorKg } from "./preco";
+import { empacotar, KG_POR_LUGAR } from "./caixas";
 
 export const FRETE_GRATIS_A_PARTIR_DE = 1000;
 
-function montarVolumes(itens, produtos) {
-  return itens.map((item) => {
+// Carrinho -> caixas reais (ver caixas.js). Cada caixa vira um volume.
+export function montarVolumes(itens, produtos) {
+  const linhas = itens.map((item) => {
     const p = produtos.find((x) => x.id === item.id);
+    const peso = (p ? pesoUnitario(p) : 0.5) * item.quantidade;
     return {
-      id: item.id,
-      width: p?.largura_cm ?? 15,
-      height: p?.altura_cm ?? 10,
-      length: p?.comprimento_cm ?? 15,
-      weight: p ? pesoUnitario(p) : 0.5,
-      insurance_value: p ? precoUnitario(p) * item.quantidade : 0,
-      quantity: item.quantidade,
+      // por kg: 1 lugar por kg; demais: 1 lugar por unidade
+      lugares: p && vendidoPorKg(p) ? peso / KG_POR_LUGAR : item.quantidade,
+      peso,
+      valor: p ? precoUnitario(p) * item.quantidade : 0,
     };
   });
+
+  return empacotar(linhas).map((c) => ({
+    quantity: 1,
+    weight: c.peso,
+    height: c.caixa.altura,
+    width: c.caixa.largura,
+    length: c.caixa.comprimento,
+    insurance_value: c.valor,
+  }));
 }
 
 /**
