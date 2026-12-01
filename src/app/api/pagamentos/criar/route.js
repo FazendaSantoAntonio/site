@@ -1,0 +1,96 @@
+import { criarPedidoPagamento } from "../../../../lib/pagarme";
+import { supabaseAdmin, usuarioDaRequisicao } from "../../../../lib/servidor";
+
+export const dynamic = "force-dynamic";
+
+function extrairDadosExibicao(pagarmeOrder) {
+  const charge = pagarmeOrder.charges?.[0];
+  const transacao = charge?.last_transaction;
+  if (!transacao) return null;
+
+  if (transacao.line || transacao.barcode) {
+    return { tipo: "boleto", url: transacao.url, linhaDigitavel: transacao.line, codigoBarras: transacao.barcode, vencimento: transacao.due_at };
+  }
+  return {
+    tipo: "credit_card",
+    status: transacao.status,
+    mensagem: transacao.acquirer_message,
+    parcelas: transacao.installments,
+    valorTotal: charge.amount ? charge.amount / 100 : undefined,
+  };
+}
+
+function statusPagamento(pagarmeOrder) {
+  const status = pagarmeOrder.status;
+  if (status === "paid") return "pago";
+  if (status === "failed" || status === "canceled") return "falhou";
+  return "pendente";
+}
+
+// Boleto e cartão via Pagar.me. (O Pix estático é gerado no navegador.)
+export async function POST(request) {
+  try {
+    const user = await usuarioDaRequisicao(request);
+    if (!user) return Response.json({ error: "Não autenticado." }, { status: 401 });
+
+    const { orderId, paymentMethod, cardToken, cpf, installments } = await request.json();
+    if (!orderId || !["boleto", "credit_card"].includes(paymentMethod)) {
+      return Response.json({ error: "Pedido ou forma de pagamento inválidos." }, { status: 400 });
+    }
+
+    const supabase = supabaseAdmin();
+
+    const { data: order } = await supabase
+      .from("orders")
+      .select("*, profiles(full_name, phone, cpf)")
+      .eq("id", orderId)
+      .eq("profile_id", user.id)
+      .maybeSingle();
+
+    if (!order) return Response.json({ error: "Pedido não encontrado." }, { status: 404 });
+    if (order.status !== "pendente" || order.payment_status === "pago") {
+      return Response.json({ error: "Este pedido não aceita novo pagamento." }, { status: 400 });
+    }
+
+    const documentoCpf = (cpf || order.profiles?.cpf || "").replace(/\D/g, "");
+    if (documentoCpf.length !== 11) {
+      return Response.json({ error: "CPF é obrigatório para pagamento." }, { status: 400 });
+    }
+    if (!order.profiles?.cpf) {
+      await supabase.from("profiles").update({ cpf: documentoCpf }).eq("id", user.id);
+    }
+
+    const pagarmeOrder = await criarPedidoPagamento({
+      order,
+      comprador: {
+        nome: order.profiles?.full_name || user.email,
+        email: user.email,
+        cpf: documentoCpf,
+        telefone: order.profiles?.phone,
+      },
+      paymentMethod,
+      cardToken,
+      installments,
+    });
+
+    const novoStatus = statusPagamento(pagarmeOrder);
+    const dadosExibicao = extrairDadosExibicao(pagarmeOrder);
+
+    await supabase
+      .from("orders")
+      .update({
+        payment_provider: "pagarme",
+        payment_id: pagarmeOrder.id,
+        payment_method: paymentMethod,
+        payment_status: novoStatus,
+        payment_details: dadosExibicao,
+        status: novoStatus === "pago" ? "pago" : order.status,
+      })
+      .eq("id", orderId);
+
+    return Response.json({ pagamento: dadosExibicao, status: novoStatus });
+  } catch (error) {
+    console.error("Erro ao criar pagamento:", error);
+    return Response.json({ error: error.message || "Erro ao processar pagamento." }, { status: 500 });
+  }
+}

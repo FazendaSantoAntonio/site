@@ -1,31 +1,25 @@
--- Fazenda Santo Antônio — esquema de e-commerce (contas, pedidos, frete, cupons, admin)
--- Rode DEPOIS do schema.sql, no SQL Editor do Supabase.
+-- Fazenda Santo Antônio — schema COMPLETO (substitui todos os schema_*.sql antigos)
+--
+-- Banco novo/limpo: rode este arquivo inteiro no SQL Editor do Supabase.
+-- Para apagar o que existe antes, rode primeiro o supabase/reset.sql.
+-- Não traz produtos de exemplo: cadastre pelo painel /admin/produtos.
 
 create extension if not exists pgcrypto;
 
 -- ============================================================
--- PERFIS (estende auth.users do Supabase Auth)
+-- PERFIS (estende auth.users)
 -- ============================================================
-create table if not exists profiles (
+create table profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   full_name text,
   phone text,
+  cpf text,
   role text not null default 'customer' check (role in ('customer', 'admin')),
   created_at timestamptz not null default now()
 );
 
 alter table profiles enable row level security;
 
-create policy "Usuário vê e edita o próprio perfil"
-  on profiles for select using (auth.uid() = id);
-
-create policy "Usuário atualiza o próprio perfil"
-  on profiles for update using (auth.uid() = id);
-
-create policy "Usuário cria o próprio perfil"
-  on profiles for insert with check (auth.uid() = id);
-
--- Função auxiliar: verifica se o usuário logado é admin (usada em várias policies)
 create or replace function is_admin()
 returns boolean
 language sql
@@ -33,13 +27,40 @@ security definer
 set search_path = public
 stable
 as $$
-  select exists (
-    select 1 from profiles where id = auth.uid() and role = 'admin'
-  );
+  select exists (select 1 from profiles where id = auth.uid() and role = 'admin');
 $$;
+
+create policy "Usuário vê o próprio perfil"
+  on profiles for select using (auth.uid() = id);
 
 create policy "Admin vê todos os perfis"
   on profiles for select using (is_admin());
+
+create policy "Usuário cria o próprio perfil"
+  on profiles for insert with check (auth.uid() = id and role = 'customer');
+
+create policy "Usuário atualiza o próprio perfil"
+  on profiles for update using (auth.uid() = id) with check (auth.uid() = id);
+
+-- Ninguém vira admin sozinho: só quem já é admin (ou o SQL Editor, onde
+-- auth.uid() é nulo) consegue alterar o role.
+create or replace function proteger_role_do_perfil()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if new.role is distinct from old.role and auth.uid() is not null and not is_admin() then
+    raise exception 'Você não pode alterar o tipo de conta.';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger proteger_role
+  before update on profiles
+  for each row execute function proteger_role_do_perfil();
 
 -- Cria o perfil automaticamente quando alguém se cadastra
 create or replace function handle_new_user()
@@ -61,9 +82,37 @@ create trigger on_auth_user_created
   for each row execute function handle_new_user();
 
 -- ============================================================
+-- PRODUTOS
+-- ============================================================
+create table produtos (
+  id uuid primary key default gen_random_uuid(),
+  produto text not null,
+  shortdescription text,
+  valor numeric(10, 2) not null,
+  imagens text[] not null default '{}',
+  avaliacao numeric(2, 1) default 5.0,
+  linkpagamento text,
+  ativo boolean not null default true,
+  -- usados no cálculo do frete (Correios). Ajuste por produto no admin.
+  peso_kg numeric(6, 2) not null default 0.5,
+  altura_cm numeric(6, 2) not null default 10,
+  largura_cm numeric(6, 2) not null default 15,
+  comprimento_cm numeric(6, 2) not null default 15,
+  created_at timestamptz not null default now()
+);
+
+alter table produtos enable row level security;
+
+create policy "Produtos ativos são públicos para leitura"
+  on produtos for select using (ativo = true);
+
+create policy "Admin gerencia produtos"
+  on produtos for all using (is_admin()) with check (is_admin());
+
+-- ============================================================
 -- ENDEREÇOS
 -- ============================================================
-create table if not exists addresses (
+create table addresses (
   id uuid primary key default gen_random_uuid(),
   profile_id uuid not null references profiles(id) on delete cascade,
   label text default 'Principal',
@@ -89,15 +138,15 @@ create policy "Admin vê todos os endereços"
   on addresses for select using (is_admin());
 
 -- ============================================================
--- FRETE (tabela fixa por região — trocável pela API dos Correios depois)
+-- FRETE — tabela fixa, usada como reserva quando os Correios falham
 -- ============================================================
-create table if not exists freight_rules (
+create table freight_rules (
   id uuid primary key default gen_random_uuid(),
-  regiao text not null,        -- ex: "Alagoa (retirada local)", "MG", "Sudeste", "Outros estados"
-  estados text[] not null default '{}',  -- siglas de UF cobertas por essa regra, vazio = fallback
+  regiao text not null,
+  estados text[] not null default '{}',  -- UFs cobertas; vazio = regra padrão
   preco numeric(10, 2) not null,
   prazo_dias int not null default 7,
-  ordem int not null default 0,  -- prioridade de match (menor = checa primeiro)
+  ordem int not null default 0,          -- menor = testada primeiro
   ativo boolean not null default true,
   created_at timestamptz not null default now()
 );
@@ -111,15 +160,14 @@ create policy "Admin gerencia o frete"
   on freight_rules for all using (is_admin()) with check (is_admin());
 
 insert into freight_rules (regiao, estados, preco, prazo_dias, ordem) values
-  ('Alagoa e região (retirada/entrega local)', array['MG'], 0.00, 1, 1),
-  ('Minas Gerais', array['MG'], 25.00, 5, 2),
-  ('Sudeste (SP, RJ, ES)', array['SP', 'RJ', 'ES'], 35.00, 7, 3),
-  ('Demais estados', array[]::text[], 55.00, 12, 4);
+  ('Minas Gerais', array['MG'], 25.00, 5, 1),
+  ('Sudeste (SP, RJ, ES)', array['SP', 'RJ', 'ES'], 35.00, 7, 2),
+  ('Demais estados', array[]::text[], 55.00, 12, 3);
 
 -- ============================================================
 -- CUPONS
 -- ============================================================
-create table if not exists coupons (
+create table coupons (
   id uuid primary key default gen_random_uuid(),
   code text not null unique,
   discount_type text not null check (discount_type in ('percent', 'fixed')),
@@ -132,11 +180,10 @@ create table if not exists coupons (
 
 alter table coupons enable row level security;
 
--- Ninguém lista cupons publicamente (evita "vazar" códigos); a validação
--- é feita pela função validate_coupon() abaixo, que só devolve o resultado.
 create policy "Admin gerencia cupons"
   on coupons for all using (is_admin()) with check (is_admin());
 
+-- Ninguém lista cupons; o carrinho só pergunta "esse código vale?"
 create or replace function validate_coupon(coupon_code text, order_subtotal numeric)
 returns table (valid boolean, discount_type text, discount_value numeric, message text)
 language plpgsql
@@ -172,8 +219,11 @@ $$;
 
 -- ============================================================
 -- PEDIDOS
+-- Só o servidor (/api/pedidos/criar, com service_role) cria pedidos: ele
+-- recalcula preço, cupom, frete e total. Por isso não há policy de INSERT
+-- para clientes.
 -- ============================================================
-create table if not exists orders (
+create table orders (
   id uuid primary key default gen_random_uuid(),
   profile_id uuid not null references profiles(id),
   address_id uuid references addresses(id),
@@ -181,11 +231,14 @@ create table if not exists orders (
     check (status in ('pendente', 'pago', 'preparando', 'enviado', 'entregue', 'cancelado')),
   subtotal numeric(10, 2) not null,
   frete numeric(10, 2) not null default 0,
+  frete_servico text,
   desconto numeric(10, 2) not null default 0,
   total numeric(10, 2) not null,
   coupon_code text,
-  payment_provider text default 'pagarme',
+  payment_provider text default 'pix',
   payment_id text,
+  payment_method text check (payment_method in ('pix', 'boleto', 'credit_card')),
+  payment_details jsonb,
   payment_status text not null default 'pendente'
     check (payment_status in ('pendente', 'pago', 'falhou', 'reembolsado')),
   created_at timestamptz not null default now()
@@ -196,16 +249,13 @@ alter table orders enable row level security;
 create policy "Cliente vê os próprios pedidos"
   on orders for select using (auth.uid() = profile_id);
 
-create policy "Cliente cria os próprios pedidos"
-  on orders for insert with check (auth.uid() = profile_id);
-
 create policy "Admin gerencia todos os pedidos"
   on orders for all using (is_admin()) with check (is_admin());
 
-create table if not exists order_items (
+create table order_items (
   id uuid primary key default gen_random_uuid(),
   order_id uuid not null references orders(id) on delete cascade,
-  produto_id uuid references produtos(id),
+  produto_id uuid references produtos(id) on delete set null,
   titulo text not null,
   preco_unitario numeric(10, 2) not null,
   quantidade int not null check (quantidade > 0),
@@ -219,22 +269,51 @@ create policy "Cliente vê itens dos próprios pedidos"
     exists (select 1 from orders where orders.id = order_items.order_id and orders.profile_id = auth.uid())
   );
 
-create policy "Cliente cria itens nos próprios pedidos"
-  on order_items for insert with check (
-    exists (select 1 from orders where orders.id = order_items.order_id and orders.profile_id = auth.uid())
-  );
-
 create policy "Admin gerencia todos os itens de pedido"
   on order_items for all using (is_admin()) with check (is_admin());
 
+-- Pix estático: o cliente salva só o "copia e cola" no próprio pedido
+-- pendente — nunca status, valor ou qualquer outro campo.
+create or replace function salvar_dados_pagamento(pedido_id uuid, metodo text, detalhes jsonb)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  update orders
+    set payment_method = metodo,
+        payment_details = detalhes
+    where id = pedido_id
+      and profile_id = auth.uid()
+      and status = 'pendente'
+      and metodo = 'pix';
+end;
+$$;
+
+grant execute on function salvar_dados_pagamento(uuid, text, jsonb) to authenticated;
+
 -- ============================================================
--- PRODUTOS: agora com CRUD para admin (a leitura pública já existia)
+-- STORAGE — fotos dos produtos
 -- ============================================================
-create policy "Admin gerencia produtos"
-  on produtos for all using (is_admin()) with check (is_admin());
+insert into storage.buckets (id, name, public)
+values ('produtos', 'produtos', true)
+on conflict (id) do nothing;
+
+create policy "Fotos de produtos são públicas para leitura"
+  on storage.objects for select using (bucket_id = 'produtos');
+
+create policy "Admin faz upload de fotos de produtos"
+  on storage.objects for insert with check (bucket_id = 'produtos' and is_admin());
+
+create policy "Admin atualiza fotos de produtos"
+  on storage.objects for update using (bucket_id = 'produtos' and is_admin());
+
+create policy "Admin remove fotos de produtos"
+  on storage.objects for delete using (bucket_id = 'produtos' and is_admin());
 
 -- ============================================================
 -- Para tornar alguém admin, depois que a pessoa se cadastrar pelo site:
--- update profiles set role = 'admin' where id = 'uuid-do-usuario';
--- (o uuid aparece em Authentication → Users, no painel do Supabase)
+--   update profiles set role = 'admin' where id = 'uuid-do-usuario';
+-- (uuid em Authentication → Users). Rode pelo SQL Editor.
 -- ============================================================
