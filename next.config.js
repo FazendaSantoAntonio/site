@@ -8,6 +8,25 @@ const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
 ];
 
+// Content-Security-Policy em modo SÓ-RELATÓRIO: nada é bloqueado; as violações
+// vão para /api/csp-report (logs da Vercel). Depois de uns dias sem violações
+// legítimas, troque a chave por "Content-Security-Policy" para passar a bloquear.
+const csp = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://*.supabase.co",
+  "font-src 'self' data:",
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.pagar.me",
+  "frame-src https://challenges.cloudflare.com",
+  "frame-ancestors 'self'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "object-src 'none'",
+  "report-uri /api/csp-report",
+].join("; ");
+securityHeaders.push({ key: "Content-Security-Policy-Report-Only", value: csp });
+
 const nextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

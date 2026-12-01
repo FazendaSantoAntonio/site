@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import FreteIndisponivel from "./FreteIndisponivel";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTruckFast, faStore, faSpinner } from "@fortawesome/free-solid-svg-icons";
 
@@ -9,11 +10,12 @@ const CEP_KEY = "fazenda-cep";
 
 // Simulador de frete para a página do produto: o cliente descobre o custo
 // antes de colocar no carrinho.
-export default function CalculadoraFrete({ produtoId, quantidade, subtotal }) {
+export default function CalculadoraFrete({ produtoId, quantidade, subtotal, nomeProduto = "" }) {
   const [cep, setCep] = useState("");
   const [loading, setLoading] = useState(false);
   const [resultado, setResultado] = useState(null);
   const [erro, setErro] = useState("");
+  const [semCotacao, setSemCotacao] = useState(false);
 
   useEffect(() => {
     try {
@@ -35,6 +37,7 @@ export default function CalculadoraFrete({ produtoId, quantidade, subtotal }) {
       return;
     }
     setErro("");
+    setSemCotacao(false);
     setLoading(true);
     try {
       localStorage.setItem(CEP_KEY, limpo);
@@ -50,13 +53,13 @@ export default function CalculadoraFrete({ produtoId, quantidade, subtotal }) {
       if (!res.ok) throw new Error(data.error);
       if (!data.opcoes?.length) {
         setResultado(null);
-        setErro("Não encontramos entrega para esse CEP. Fale com a gente pelo WhatsApp.");
+        setSemCotacao(true);
       } else {
         setResultado(data);
       }
     } catch {
       setResultado(null);
-      setErro("Não foi possível calcular agora. Tente de novo em instantes.");
+      setSemCotacao(true);
     }
     setLoading(false);
   };
@@ -93,6 +96,7 @@ export default function CalculadoraFrete({ produtoId, quantidade, subtotal }) {
       </a>
 
       {erro && <p className="mt-3 text-sm text-terracotta" role="alert">{erro}</p>}
+      {semCotacao && <FreteIndisponivel cep={cep} produtos={nomeProduto} />}
 
       {resultado && (
         <ul className="mt-4 flex flex-col gap-2" aria-live="polite">

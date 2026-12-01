@@ -155,6 +155,7 @@ function DetalhesProduto() {
 
           <CalculadoraFrete
             produtoId={produto.id}
+            nomeProduto={produto.produto}
             quantidade={count}
             subtotal={totalLinha}
           />

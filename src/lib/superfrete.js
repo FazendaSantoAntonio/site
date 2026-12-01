@@ -20,7 +20,7 @@ const minimo = (valor, min) => Math.max(Number(valor) || 0, min);
  */
 export async function cotarCorreiosNaSuperFrete({ cepDestino, produtos }) {
   const base = (process.env.SUPERFRETE_BASE_URL || "https://api.superfrete.com").trim().replace(/\/+$/, "");
-  const origem = soDigitos(process.env.SUPERFRETE_CEP_ORIGEM || process.env.MELHORENVIO_CEP_ORIGEM || "37458000");
+  const origem = soDigitos(process.env.SUPERFRETE_CEP_ORIGEM || "37458000");
   const seguro = produtos.reduce((s, p) => s + Number(p.insurance_value ?? 0), 0);
 
   const res = await fetch(`${base}/api/v0/calculator`, {

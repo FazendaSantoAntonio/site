@@ -143,42 +143,8 @@ create policy "Admin vê todos os endereços"
   on addresses for select using (is_admin());
 
 -- ============================================================
--- FRETE — tabela dos Correios cadastrada pela loja (sem contrato não há
--- consulta automática). Cada linha = serviço + estados + faixa de peso.
--- A loja posta manualmente; o site só simula e cobra o valor.
+-- FRETE — não há tabela: o valor é cotado na SuperFrete a cada pedido.
 -- ============================================================
-create table freight_rules (
-  id uuid primary key default gen_random_uuid(),
-  servico text not null default 'Correios PAC',  -- ex: "Correios PAC", "Correios SEDEX"
-  regiao text not null,                          -- rótulo livre: "Minas Gerais", "Sudeste"...
-  estados text[] not null default '{}',          -- UFs cobertas; vazio = regra padrão
-  peso_ate_kg numeric(6, 2) not null default 30, -- a regra vale para pedidos até este peso
-  preco numeric(10, 2) not null,
-  prazo_dias int not null default 7,
-  ordem int not null default 0,
-  ativo boolean not null default true,
-  created_at timestamptz not null default now()
-);
-
-alter table freight_rules enable row level security;
-
-create policy "Frete é público para leitura"
-  on freight_rules for select using (ativo = true);
-
-create policy "Admin gerencia o frete"
-  on freight_rules for all using (is_admin()) with check (is_admin());
-
--- ============================================================
--- INTEGRAÇÕES — tokens do Melhor Envio (cotação de frete dos Correios).
--- Sem nenhuma policy de propósito: só a service_role (servidor) acessa.
--- ============================================================
-create table integracoes (
-  id text primary key,
-  dados jsonb not null,
-  updated_at timestamptz not null default now()
-);
-
-alter table integracoes enable row level security;
 
 -- ============================================================
 -- CUPONS

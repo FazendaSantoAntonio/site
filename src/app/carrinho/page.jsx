@@ -9,6 +9,7 @@ import { supabase } from "../../../config/supabase";
 import AddressForm from "../components/AddressForm";
 import PagamentoStep from "../components/PagamentoStep";
 import CadastroRapido from "../components/CadastroRapido";
+import FreteIndisponivel from "../components/FreteIndisponivel";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faTrashAlt, faMinus, faPlus, faTruckFast, faTag, faCartShopping, faPlus as faPlusIcon, faStore,
@@ -142,7 +143,7 @@ export default function Carrinho() {
         return;
       }
       if (!selecionada && !freteGratisPorValor) {
-        setErro("Não foi possível calcular o frete para esse endereço.");
+        setErro("Não foi possível calcular o frete. Fale com a gente pelo WhatsApp (aviso acima) ou escolha retirar na loja.");
         return;
       }
     }
@@ -344,6 +345,10 @@ export default function Carrinho() {
                   </label>
                 ))}
               </div>
+            )}
+
+            {tipoEntrega === "entrega" && !loadingFrete && cepAtivo.replace(/\D/g, "").length === 8 && opcoes.length === 0 && (
+              <FreteIndisponivel cep={cepAtivo} produtos={items.map((i) => i.titulo).join(", ")} />
             )}
 
             {tipoEntrega === "entrega" && aviso && <p className="mt-2 text-xs text-primary/70">{aviso}</p>}
