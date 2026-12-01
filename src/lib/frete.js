@@ -1,19 +1,47 @@
-// Cotação de frete no servidor, a partir da tabela dos Correios cadastrada no
-// admin (serviço × estado × faixa de peso). Sem contrato, os Correios não
-// oferecem consulta automática: o valor é uma simulação com base na tabela, e
-// a postagem é feita manualmente pela loja.
+// Cotação de frete no servidor.
+//  1. Melhor Envio, usando só os serviços dos Correios (sem contrato próprio);
+//  2. se não estiver conectado/falhar/não houver opção, a tabela dos Correios
+//     cadastrada no admin (serviço × estado × faixa de peso).
+// A postagem é feita manualmente pela loja.
 //
 // Usada tanto pela rota de cotação quanto pela criação do pedido, para o
 // preço do frete NUNCA vir do navegador.
 import { supabaseAdmin } from "./servidor";
+import { calcularFrete as calcularNoMelhorEnvio } from "./melhorenvio";
 import { ufDoCep } from "./cep";
 
 export const FRETE_GRATIS_A_PARTIR_DE = 1000;
 const AVISO = "Valor estimado pela tabela dos Correios para o seu estado e o peso do pedido.";
 
+// Só os serviços dos Correios, mesmo que a conta do Melhor Envio ofereça outros.
+async function cotarCorreiosNoMelhorEnvio(cep, itens, produtos) {
+  const volumes = itens.map((item) => {
+    const p = produtos.find((x) => x.id === item.id);
+    return {
+      id: item.id,
+      width: p?.largura_cm ?? 15,
+      height: p?.altura_cm ?? 10,
+      length: p?.comprimento_cm ?? 15,
+      weight: p?.peso_kg ?? 0.5,
+      insurance_value: Number(p?.valor ?? 0) * item.quantidade,
+      quantity: item.quantidade,
+    };
+  });
+
+  const resposta = await calcularNoMelhorEnvio({ cepDestino: cep, produtos: volumes });
+  return resposta
+    .filter((o) => !o.error && o.price && /correios/i.test(o.company?.name ?? ""))
+    .map((o) => ({
+      servico: `${o.company.name} ${o.name}`.trim(),
+      preco: Number(o.price),
+      prazoDias: o.delivery_time,
+      origem: "melhor_envio",
+    }))
+    .sort((a, b) => a.preco - b.preco);
+}
+
 /**
- * itens: [{ id, quantidade }]. Devolve { opcoes, aviso? }, com uma opção por
- * serviço (a de menor faixa de peso que comporta o pedido).
+ * itens: [{ id, quantidade }]. Devolve { opcoes, aviso? }.
  * Lança Error se os produtos não puderem ser carregados.
  */
 export async function cotarFrete(cep, itens) {
@@ -21,10 +49,22 @@ export async function cotarFrete(cep, itens) {
 
   const { data: produtos, error } = await supabase
     .from("produtos")
-    .select("id, peso_kg")
+    .select("id, peso_kg, altura_cm, largura_cm, comprimento_cm, valor")
     .in("id", itens.map((i) => i.id));
   if (error || !produtos) throw new Error("Não foi possível carregar os produtos do carrinho.");
 
+  try {
+    const opcoes = await cotarCorreiosNoMelhorEnvio(cep, itens, produtos);
+    if (opcoes.length > 0) return { opcoes };
+    console.warn("Melhor Envio sem opções dos Correios para o CEP; usando a tabela.");
+  } catch (e) {
+    console.error("Melhor Envio indisponível, usando a tabela dos Correios:", e.message);
+  }
+
+  return cotarPelaTabela(supabase, cep, itens, produtos);
+}
+
+async function cotarPelaTabela(supabase, cep, itens, produtos) {
   const pesoTotal = itens.reduce((soma, item) => {
     const produto = produtos.find((p) => p.id === item.id);
     return soma + Number(produto?.peso_kg ?? 0.5) * item.quantidade;

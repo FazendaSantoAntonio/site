@@ -1,14 +1,74 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { supabase } from "../../../../config/supabase";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faPlus, faTrash, faFloppyDisk, faCopy, faTriangleExclamation, faArrowUpRightFromSquare } from "@fortawesome/free-solid-svg-icons";
+import { faPlus, faTrash, faFloppyDisk, faCopy, faTriangleExclamation, faArrowUpRightFromSquare, faLink, faCheck } from "@fortawesome/free-solid-svg-icons";
 
 const SERVICOS = ["Correios PAC", "Correios SEDEX"];
 const emptyRule = { servico: SERVICOS[0], regiao: "", estados: "", peso_ate_kg: "", preco: "", prazo_dias: "" };
 
 const campo = "rounded-lg border border-cardBorder bg-white px-3 py-2 text-sm outline-none focus:border-gold";
 const GRADE = "grid grid-cols-2 items-end gap-3 p-4 md:grid-cols-[130px_1fr_150px_90px_100px_80px_auto]";
+
+function ConexaoMelhorEnvio() {
+  const searchParams = useSearchParams();
+  const [status, setStatus] = useState(null);
+
+  const authHeader = async () => {
+    const { data } = await supabase.auth.getSession();
+    return { Authorization: `Bearer ${data.session?.access_token}` };
+  };
+
+  useEffect(() => {
+    authHeader()
+      .then((headers) => fetch("/api/melhorenvio/status", { headers }))
+      .then((r) => r.json())
+      .then(setStatus)
+      .catch(() => setStatus({ conectado: false }));
+  }, []);
+
+  const conectar = async () => {
+    const res = await fetch("/api/melhorenvio/conectar", { method: "POST", headers: await authHeader() });
+    const data = await res.json();
+    if (data.url) window.location.href = data.url;
+    else setStatus({ conectado: false, error: data.error });
+  };
+
+  const resultado = searchParams.get("melhorenvio");
+
+  return (
+    <div className="card-surface mt-5 flex max-w-2xl flex-wrap items-center justify-between gap-3 p-4">
+      <div>
+        <p className="font-display text-lg text-primary">Cotação automática (Melhor Envio)</p>
+        <p className="text-xs text-primary/70">Consulta só os serviços dos Correios, sem contrato próprio.</p>
+        {status === null ? (
+          <p className="mt-1 text-sm text-primary/70">Verificando conexão...</p>
+        ) : status.conectado ? (
+          <p className="mt-1 flex items-center gap-2 text-sm text-olive">
+            <FontAwesomeIcon icon={faCheck} />
+            Conectado {status.conectadoEm ? `desde ${new Date(status.conectadoEm).toLocaleDateString("pt-BR")}` : ""}
+          </p>
+        ) : (
+          <p className="mt-1 text-sm text-primary/70">
+            Não conectado — o site usa a tabela abaixo.
+            {status.error && ` (${status.error})`}
+          </p>
+        )}
+        {resultado === "erro" && (
+          <p className="mt-1 flex items-center gap-2 text-sm text-terracotta">
+            <FontAwesomeIcon icon={faTriangleExclamation} />
+            Não foi possível conectar ({searchParams.get("motivo")}).
+          </p>
+        )}
+      </div>
+      <button onClick={conectar} className="btn-outline text-sm">
+        <FontAwesomeIcon icon={faLink} />
+        {status?.conectado ? "Reconectar" : "Conectar Melhor Envio"}
+      </button>
+    </div>
+  );
+}
 
 export default function AdminFrete() {
   const [rules, setRules] = useState([]);
@@ -103,13 +163,15 @@ export default function AdminFrete() {
     <div>
       <h1 className="section-title">Frete</h1>
       <p className="mt-2 max-w-2xl text-primary/70">
-        Tabela de preços dos Correios usada para simular o frete no site. O cliente paga o valor
-        daqui e a postagem é feita por vocês. Cada linha vale para pedidos <strong>até</strong> o
-        peso informado, no serviço e estados indicados.
+        O site cota o frete dos Correios pelo Melhor Envio. Se ele estiver desconectado ou fora do ar,
+        usa a tabela abaixo. O cliente paga o valor calculado e a postagem é feita por vocês. Cada
+        linha da tabela vale para pedidos <strong>até</strong> o peso informado, no serviço e estados indicados.
       </p>
 
+      <ConexaoMelhorEnvio />
+
       <div className="card-surface mt-5 max-w-2xl p-4 text-sm text-primary/80">
-        <p className="font-semibold text-primary">Como preencher</p>
+        <p className="font-semibold text-primary">Tabela de reserva &mdash; como preencher</p>
         <ol className="mt-2 list-decimal space-y-1 pl-5">
           <li>
             Abra o{" "}
@@ -139,7 +201,7 @@ export default function AdminFrete() {
       {semRegrasAtivas && (
         <p className="mt-5 flex max-w-2xl items-start gap-2 rounded-xl border border-terracotta/40 bg-white p-4 text-sm text-terracotta" role="alert">
           <FontAwesomeIcon icon={faTriangleExclamation} className="mt-0.5" />
-          Nenhuma regra ativa: clientes não conseguem calcular entrega (só retirada). Cadastre as faixas abaixo.
+          Nenhuma regra ativa na tabela: se o Melhor Envio falhar, o cliente não consegue calcular entrega (só retirada). Cadastre as faixas abaixo.
         </p>
       )}
 

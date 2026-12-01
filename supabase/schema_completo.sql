@@ -166,6 +166,18 @@ create policy "Admin gerencia o frete"
   on freight_rules for all using (is_admin()) with check (is_admin());
 
 -- ============================================================
+-- INTEGRAÇÕES — tokens do Melhor Envio (cotação de frete dos Correios).
+-- Sem nenhuma policy de propósito: só a service_role (servidor) acessa.
+-- ============================================================
+create table integracoes (
+  id text primary key,
+  dados jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table integracoes enable row level security;
+
+-- ============================================================
 -- CUPONS
 -- ============================================================
 create table coupons (
