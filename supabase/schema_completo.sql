@@ -14,6 +14,7 @@ create table profiles (
   full_name text,
   phone text,
   cpf text,
+  contact_email text,  -- compra como convidado: o login anônimo não tem e-mail
   role text not null default 'customer' check (role in ('customer', 'admin')),
   created_at timestamptz not null default now()
 );
@@ -92,6 +93,7 @@ create table produtos (
   imagens text[] not null default '{}',
   avaliacao numeric(2, 1) default 5.0,
   linkpagamento text,
+  categoria text not null default 'queijos',
   ativo boolean not null default true,
   -- usados no cálculo do frete (Correios). Ajuste por produto no admin.
   peso_kg numeric(6, 2) not null default 0.5,

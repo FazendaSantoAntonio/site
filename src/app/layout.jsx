@@ -1,5 +1,6 @@
 import Footer from './components/Footer'
 import WhatsAppFlutuante from './components/WhatsAppFlutuante'
+import CarrinhoToast from './components/CarrinhoToast'
 import NavBar from './components/NavBar'
 import '../app/styles/globals.css'
 import '@fortawesome/fontawesome-svg-core/styles.css'
@@ -40,6 +41,7 @@ export default function RootLayout({ children }) {
             {children}
             <Footer />
             <WhatsAppFlutuante />
+            <CarrinhoToast />
           </CartProvider>
         </AuthProvider>
       </body>

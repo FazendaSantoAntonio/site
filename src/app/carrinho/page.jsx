@@ -2,12 +2,12 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import { supabase } from "../../../config/supabase";
 import AddressForm from "../components/AddressForm";
 import PagamentoStep from "../components/PagamentoStep";
+import IdentificacaoCompra from "../components/IdentificacaoCompra";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faTrashAlt, faMinus, faPlus, faTruckFast, faTag, faCartShopping, faPlus as faPlusIcon, faStore,
@@ -66,7 +66,6 @@ function useFreteReal(cep, itens) {
 }
 
 export default function Carrinho() {
-  const router = useRouter();
   const { user, profile, loading: authLoading } = useAuth();
   const { items, updateQuantity, removeItem, subtotal, clearCart } = useCart();
 
@@ -132,7 +131,8 @@ export default function Carrinho() {
     setErro("");
 
     if (!user) {
-      router.push("/entrar");
+      setErro("Preencha seus dados acima para continuar.");
+      document.getElementById("identificacao")?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
     if (tipoEntrega === "entrega") {
@@ -214,21 +214,30 @@ export default function Carrinho() {
                   <p className="text-sm text-terracotta">{formatBRL(item.preco)}</p>
                 </div>
                 <div className="flex items-center gap-3 rounded-full border border-cardBorder px-3 py-1.5">
-                  <button aria-label="Diminuir" onClick={() => updateQuantity(item.id, item.quantidade - 1)} className="text-primary/60 hover:text-terracotta">
+                  <button aria-label="Diminuir" onClick={() => updateQuantity(item.id, item.quantidade - 1)} className="text-primary/70 hover:text-terracotta">
                     <FontAwesomeIcon icon={faMinus} />
                   </button>
                   <span className="w-5 text-center text-sm">{item.quantidade}</span>
-                  <button aria-label="Aumentar" onClick={() => updateQuantity(item.id, item.quantidade + 1)} className="text-primary/60 hover:text-terracotta">
+                  <button aria-label="Aumentar" onClick={() => updateQuantity(item.id, item.quantidade + 1)} className="text-primary/70 hover:text-terracotta">
                     <FontAwesomeIcon icon={faPlus} />
                   </button>
                 </div>
                 <p className="w-20 text-right font-semibold text-primary">{formatBRL(item.preco * item.quantidade)}</p>
-                <button aria-label="Remover" onClick={() => removeItem(item.id)} className="text-primary/40 hover:text-terracotta">
+                <button aria-label="Remover" onClick={() => removeItem(item.id)} className="text-primary/70 hover:text-terracotta">
                   <FontAwesomeIcon icon={faTrashAlt} />
                 </button>
               </div>
             ))}
           </div>
+
+          {!user && !authLoading && <IdentificacaoCompra />}
+
+          {user?.is_anonymous && (
+            <p className="mt-6 rounded-xl bg-white px-4 py-3 text-sm text-primary/70">
+              Comprando como <strong className="text-primary">{profile?.full_name ?? "convidado"}</strong>.{" "}
+              Guarde o número do pedido: avisamos o andamento pelo WhatsApp.
+            </p>
+          )}
 
           <div className="mt-8">
             <h2 className="flex items-center gap-2 font-display text-lg text-primary">
@@ -243,7 +252,7 @@ export default function Carrinho() {
                 className={`flex-1 rounded-lg border px-4 py-2.5 text-sm font-medium transition ${
                   tipoEntrega === "entrega"
                     ? "border-gold bg-gold/10 text-primary"
-                    : "border-cardBorder text-primary/60"
+                    : "border-cardBorder text-primary/70"
                 }`}
               >
                 <FontAwesomeIcon icon={faTruckFast} className="mr-2" />
@@ -255,7 +264,7 @@ export default function Carrinho() {
                 className={`flex-1 rounded-lg border px-4 py-2.5 text-sm font-medium transition ${
                   tipoEntrega === "retirada"
                     ? "border-gold bg-gold/10 text-primary"
-                    : "border-cardBorder text-primary/60"
+                    : "border-cardBorder text-primary/70"
                 }`}
               >
                 <FontAwesomeIcon icon={faStore} className="mr-2" />
@@ -264,14 +273,14 @@ export default function Carrinho() {
             </div>
 
             {tipoEntrega === "retirada" ? (
-              <p className="mt-3 text-sm text-primary/60">
+              <p className="mt-3 text-sm text-primary/70">
                 Sem custo de frete. Retire seu pedido diretamente na Fazenda Santo Antônio,
                 em Alagoa/MG. Combinamos o horário pelo WhatsApp depois que o pagamento for confirmado.
               </p>
             ) : !user ? (
-              <p className="mt-3 text-sm text-primary/60">
-                Digite seu CEP para estimar o frete. Para finalizar a compra, você
-                vai precisar <Link href="/entrar" className="font-semibold text-terracotta">entrar ou criar uma conta</Link>.
+              <p className="mt-3 text-sm text-primary/70">
+                Digite seu CEP para estimar o frete. Para escolher o endereço de entrega,
+                preencha seus dados acima.
               </p>
             ) : addresses.length > 0 && !showAddressForm ? (
               <div className="mt-3 flex flex-col gap-2">
@@ -315,7 +324,7 @@ export default function Carrinho() {
               </div>
             )}
 
-            {tipoEntrega === "entrega" && loadingFrete && <p className="mt-2 text-xs text-primary/50">Calculando frete...</p>}
+            {tipoEntrega === "entrega" && loadingFrete && <p className="mt-2 text-xs text-primary/70">Calculando frete...</p>}
 
             {tipoEntrega === "entrega" && !loadingFrete && opcoes.length > 0 && !freteGratisPorValor && (
               <div className="mt-3 flex flex-col gap-2">
@@ -335,7 +344,7 @@ export default function Carrinho() {
               </div>
             )}
 
-            {tipoEntrega === "entrega" && aviso && <p className="mt-2 text-xs text-primary/50">{aviso}</p>}
+            {tipoEntrega === "entrega" && aviso && <p className="mt-2 text-xs text-primary/70">{aviso}</p>}
           </div>
         </div>
 
@@ -371,7 +380,7 @@ export default function Carrinho() {
 
           <div className="flex gap-2">
             <div className="relative flex-1">
-              <FontAwesomeIcon icon={faTag} className="absolute left-3 top-1/2 -translate-y-1/2 text-primary/40" />
+              <FontAwesomeIcon icon={faTag} className="absolute left-3 top-1/2 -translate-y-1/2 text-primary/70" />
               <input
                 value={coupon}
                 onChange={(e) => setCoupon(e.target.value)}
@@ -395,7 +404,7 @@ export default function Carrinho() {
           {erro && <p className="text-sm text-terracotta">{erro}</p>}
 
           <button onClick={handleFinalizar} disabled={finalizando || authLoading} className="btn-primary justify-center disabled:opacity-60">
-            {finalizando ? "Enviando..." : user ? "Finalizar Compra" : "Entrar para finalizar"}
+            {finalizando ? "Enviando..." : "Finalizar compra"}
           </button>
         </div>
       </div>

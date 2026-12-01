@@ -8,6 +8,9 @@ function extrairDadosExibicao(pagarmeOrder) {
   const transacao = charge?.last_transaction;
   if (!transacao) return null;
 
+  if (transacao.qr_code) {
+    return { tipo: "pix", qrCode: transacao.qr_code, qrCodeUrl: transacao.qr_code_url, expiraEm: transacao.expires_at };
+  }
   if (transacao.line || transacao.barcode) {
     return { tipo: "boleto", url: transacao.url, linhaDigitavel: transacao.line, codigoBarras: transacao.barcode, vencimento: transacao.due_at };
   }
@@ -27,14 +30,14 @@ function statusPagamento(pagarmeOrder) {
   return "pendente";
 }
 
-// Boleto e cartão via Pagar.me. (O Pix estático é gerado no navegador.)
+// Pix, boleto e cartão via Pagar.me. (O Pix estático/manual é gerado no navegador.)
 export async function POST(request) {
   try {
     const user = await usuarioDaRequisicao(request);
     if (!user) return Response.json({ error: "Não autenticado." }, { status: 401 });
 
     const { orderId, paymentMethod, cardToken, cpf, installments } = await request.json();
-    if (!orderId || !["boleto", "credit_card"].includes(paymentMethod)) {
+    if (!orderId || !["pix", "boleto", "credit_card"].includes(paymentMethod)) {
       return Response.json({ error: "Pedido ou forma de pagamento inválidos." }, { status: 400 });
     }
 
@@ -42,7 +45,7 @@ export async function POST(request) {
 
     const { data: order } = await supabase
       .from("orders")
-      .select("*, profiles(full_name, phone, cpf)")
+      .select("*, profiles(full_name, phone, cpf, contact_email)")
       .eq("id", orderId)
       .eq("profile_id", user.id)
       .maybeSingle();
@@ -50,6 +53,11 @@ export async function POST(request) {
     if (!order) return Response.json({ error: "Pedido não encontrado." }, { status: 404 });
     if (order.status !== "pendente" || order.payment_status === "pago") {
       return Response.json({ error: "Este pedido não aceita novo pagamento." }, { status: 400 });
+    }
+
+    const emailComprador = user.email || order.profiles?.contact_email;
+    if (!emailComprador) {
+      return Response.json({ error: "E-mail do comprador não informado." }, { status: 400 });
     }
 
     const documentoCpf = (cpf || order.profiles?.cpf || "").replace(/\D/g, "");
@@ -64,7 +72,7 @@ export async function POST(request) {
       order,
       comprador: {
         nome: order.profiles?.full_name || user.email,
-        email: user.email,
+        email: emailComprador,
         cpf: documentoCpf,
         telefone: order.profiles?.phone,
       },

@@ -7,6 +7,8 @@ import { supabase } from "../../../config/supabase";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faAward, faMinus, faPlus, faCartPlus, faCheck } from "@fortawesome/free-solid-svg-icons";
 import { useCart } from "../context/CartContext";
+import CalculadoraFrete from "../components/CalculadoraFrete";
+import { rotuloCategoria } from "../../lib/categorias";
 
 const isPremiado = (text = "") => /pr[eê]mio|premiad/i.test(text);
 
@@ -45,7 +47,7 @@ export default function Detalhes() {
   if (loading) {
     return (
       <div className="container-page flex min-h-[50vh] items-center justify-center bg-light py-20">
-        <p className="text-primary/60">Carregando produto...</p>
+        <p className="text-primary/70">Carregando produto...</p>
       </div>
     );
   }
@@ -102,17 +104,18 @@ export default function Detalhes() {
         </div>
 
         <div className="text-primary">
-          <h1 className="font-display text-3xl md:text-4xl">{produto.produto}</h1>
-          <p className="mt-3 text-primary/60">{produto.shortdescription}</p>
+          <Link href="/#produtos" className="eyebrow hover:underline">{rotuloCategoria(produto.categoria)}</Link>
+          <h1 className="mt-1 font-display text-3xl md:text-4xl">{produto.produto}</h1>
+          <p className="mt-3 text-primary/70">{produto.shortdescription}</p>
           <p className="mt-6 font-display text-3xl text-terracotta">{numberFormatted}</p>
 
           <div className="mt-8 flex items-center gap-5">
             <div className="flex items-center gap-4 rounded-full border border-cardBorder px-4 py-2">
-              <button aria-label="Diminuir quantidade" onClick={() => setCount(Math.max(1, count - 1))} className="text-primary/60 hover:text-terracotta">
+              <button aria-label="Diminuir quantidade" onClick={() => setCount(Math.max(1, count - 1))} className="text-primary/70 hover:text-terracotta">
                 <FontAwesomeIcon icon={faMinus} />
               </button>
               <span className="w-6 text-center">{count}</span>
-              <button aria-label="Aumentar quantidade" onClick={() => setCount(count + 1)} className="text-primary/60 hover:text-terracotta">
+              <button aria-label="Aumentar quantidade" onClick={() => setCount(count + 1)} className="text-primary/70 hover:text-terracotta">
                 <FontAwesomeIcon icon={faPlus} />
               </button>
             </div>
@@ -132,7 +135,13 @@ export default function Detalhes() {
             </button>
           </div>
 
-          <div className="mt-10 border-t border-cardBorder pt-6 text-sm text-primary/60">
+          <CalculadoraFrete
+            produtoId={produto.id}
+            quantidade={count}
+            subtotal={Number(produto.valor) * count}
+          />
+
+          <div className="mt-10 border-t border-cardBorder pt-6 text-sm text-primary/70">
             <p>Queijo artesanal, produzido com leite cru na Fazenda Santo Antônio, em Alagoa &mdash; MG.</p>
           </div>
         </div>

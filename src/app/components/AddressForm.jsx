@@ -52,7 +52,7 @@ export default function AddressForm({ profileId, onSaved }) {
         onChange={handleChange} onBlur={handleCepBlur}
         className="rounded-lg border border-cardBorder bg-cream px-3 py-2 text-sm outline-none focus:border-gold"
       />
-      {buscandoCep && <span className="col-span-2 self-center text-xs text-primary/50">Buscando endereço...</span>}
+      {buscandoCep && <span className="col-span-2 self-center text-xs text-primary/70">Buscando endereço...</span>}
       <input required name="street" placeholder="Rua" value={form.street} onChange={handleChange} className="col-span-2 rounded-lg border border-cardBorder bg-cream px-3 py-2 text-sm outline-none focus:border-gold" />
       <input required name="number" placeholder="Número" value={form.number} onChange={handleChange} className="rounded-lg border border-cardBorder bg-cream px-3 py-2 text-sm outline-none focus:border-gold" />
       <input name="complement" placeholder="Complemento" value={form.complement} onChange={handleChange} className="rounded-lg border border-cardBorder bg-cream px-3 py-2 text-sm outline-none focus:border-gold" />

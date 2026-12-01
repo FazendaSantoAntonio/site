@@ -3,6 +3,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { supabase } from "../../../../config/supabase";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { CATEGORIAS } from "../../../lib/categorias";
 import { faUpload, faTrash, faSpinner } from "@fortawesome/free-solid-svg-icons";
 
 export default function ProductForm({ initialData, onSubmit, submitLabel }) {
@@ -11,6 +12,7 @@ export default function ProductForm({ initialData, onSubmit, submitLabel }) {
     shortdescription: initialData?.shortdescription ?? "",
     valor: initialData?.valor ?? "",
     imagens: initialData?.imagens ?? [],
+    categoria: initialData?.categoria ?? "queijos",
     ativo: initialData?.ativo ?? true,
     peso_kg: initialData?.peso_kg ?? 0.5,
     altura_cm: initialData?.altura_cm ?? 10,
@@ -96,6 +98,20 @@ export default function ProductForm({ initialData, onSubmit, submitLabel }) {
       </div>
 
       <div>
+        <label className="text-sm font-medium text-primary">Categoria</label>
+        <select
+          name="categoria"
+          value={form.categoria}
+          onChange={handleChange}
+          className="mt-1 w-48 rounded-lg border border-cardBorder bg-white px-4 py-2.5 outline-none focus:border-gold"
+        >
+          {CATEGORIAS.map((c) => (
+            <option key={c.valor} value={c.valor}>{c.rotulo}</option>
+          ))}
+        </select>
+      </div>
+
+      <div>
         <label className="text-sm font-medium text-primary">Preço (R$)</label>
         <input
           required
@@ -111,12 +127,12 @@ export default function ProductForm({ initialData, onSubmit, submitLabel }) {
 
       <div>
         <label className="text-sm font-medium text-primary">Peso e dimensões (para o frete)</label>
-        <p className="mb-2 text-xs text-primary/50">
+        <p className="mb-2 text-xs text-primary/70">
           Da embalagem já pronta para envio. Afeta direto o valor do frete calculado.
         </p>
         <div className="grid grid-cols-4 gap-3">
           <div>
-            <label className="text-xs text-primary/60">Peso (kg)</label>
+            <label className="text-xs text-primary/70">Peso (kg)</label>
             <input
               required type="number" step="0.01" min="0.01"
               name="peso_kg" value={form.peso_kg} onChange={handleChange}
@@ -124,7 +140,7 @@ export default function ProductForm({ initialData, onSubmit, submitLabel }) {
             />
           </div>
           <div>
-            <label className="text-xs text-primary/60">Altura (cm)</label>
+            <label className="text-xs text-primary/70">Altura (cm)</label>
             <input
               required type="number" step="1" min="2"
               name="altura_cm" value={form.altura_cm} onChange={handleChange}
@@ -132,7 +148,7 @@ export default function ProductForm({ initialData, onSubmit, submitLabel }) {
             />
           </div>
           <div>
-            <label className="text-xs text-primary/60">Largura (cm)</label>
+            <label className="text-xs text-primary/70">Largura (cm)</label>
             <input
               required type="number" step="1" min="2"
               name="largura_cm" value={form.largura_cm} onChange={handleChange}
@@ -140,7 +156,7 @@ export default function ProductForm({ initialData, onSubmit, submitLabel }) {
             />
           </div>
           <div>
-            <label className="text-xs text-primary/60">Comprimento (cm)</label>
+            <label className="text-xs text-primary/70">Comprimento (cm)</label>
             <input
               required type="number" step="1" min="2"
               name="comprimento_cm" value={form.comprimento_cm} onChange={handleChange}
@@ -165,9 +181,9 @@ export default function ProductForm({ initialData, onSubmit, submitLabel }) {
               </button>
             </div>
           ))}
-          <label className="flex h-20 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-cardBorder text-primary/50 hover:border-gold hover:text-terracotta">
+          <label className="flex h-20 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-cardBorder text-primary/70 hover:border-gold hover:text-terracotta">
             {uploading ? <FontAwesomeIcon icon={faSpinner} className="animate-spin" /> : <FontAwesomeIcon icon={faUpload} />}
-            <span className="text-[10px]">{uploading ? "Enviando..." : "Adicionar"}</span>
+            <span className="text-xs">{uploading ? "Enviando..." : "Adicionar"}</span>
             <input type="file" accept="image/*" onChange={handleUpload} disabled={uploading} className="hidden" />
           </label>
         </div>

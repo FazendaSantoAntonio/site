@@ -11,7 +11,7 @@ export default function AdminPedidos() {
   const loadPedidos = async () => {
     const { data } = await supabase
       .from("orders")
-      .select("*, order_items(*), profiles(full_name, phone), addresses(*)")
+      .select("*, order_items(*), profiles(full_name, phone, contact_email, cpf), addresses(*)")
       .order("created_at", { ascending: false });
     setPedidos(data ?? []);
     setLoading(false);
@@ -22,7 +22,10 @@ export default function AdminPedidos() {
   }, []);
 
   const updateStatus = async (id, status) => {
-    await supabase.from("orders").update({ status }).eq("id", id);
+    const mudancas = { status };
+    if (status === "pago") mudancas.payment_status = "pago";
+    if (status === "cancelado") mudancas.payment_status = "falhou";
+    await supabase.from("orders").update(mudancas).eq("id", id);
     loadPedidos();
   };
 
@@ -31,9 +34,9 @@ export default function AdminPedidos() {
       <h1 className="section-title">Pedidos</h1>
 
       {loading ? (
-        <p className="mt-8 text-primary/60">Carregando...</p>
+        <p className="mt-8 text-primary/70">Carregando...</p>
       ) : pedidos.length === 0 ? (
-        <p className="mt-8 text-primary/60">Nenhum pedido recebido ainda.</p>
+        <p className="mt-8 text-primary/70">Nenhum pedido recebido ainda.</p>
       ) : (
         <div className="mt-8 flex flex-col gap-4">
           {pedidos.map((pedido) => (
@@ -42,9 +45,15 @@ export default function AdminPedidos() {
                 <div>
                   <p className="font-medium text-primary">
                     {pedido.profiles?.full_name ?? "Cliente"} &middot;{" "}
-                    <span className="text-primary/60">{pedido.profiles?.phone}</span>
+                    <span className="text-primary/70">{pedido.profiles?.phone}</span>
+                    {pedido.profiles?.contact_email && (
+                      <span className="text-primary/70"> &middot; {pedido.profiles.contact_email}</span>
+                    )}
                   </p>
-                  <p className="text-xs text-primary/50">
+                  <p className="text-xs text-primary/70">
+                    Pagamento: {pedido.payment_method ?? "—"} ({pedido.payment_status})
+                  </p>
+                  <p className="text-xs text-primary/70">
                     {new Date(pedido.created_at).toLocaleString("pt-BR")}
                   </p>
                 </div>
@@ -60,7 +69,7 @@ export default function AdminPedidos() {
               </div>
 
               {pedido.addresses ? (
-                <p className="mt-3 text-sm text-primary/60">
+                <p className="mt-3 text-sm text-primary/70">
                   Entregar em: {pedido.addresses.street}, {pedido.addresses.number} &mdash;{" "}
                   {pedido.addresses.neighborhood}, {pedido.addresses.city}/{pedido.addresses.state} &mdash;{" "}
                   CEP {pedido.addresses.cep}

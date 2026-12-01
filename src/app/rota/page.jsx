@@ -98,7 +98,7 @@ export default function Rota() {
               Tudo isso por apenas
             </p>
             <p className="font-display text-4xl text-gold">R$ 200,00 <span className="text-lg text-cream/70">por pessoa</span></p>
-            <p className="text-sm text-cream/60">Escolha a forma de reserva e garanta sua vaga:</p>
+            <p className="text-sm text-cream/75">Escolha a forma de reserva e garanta sua vaga:</p>
             <div className="flex flex-col gap-3">
               <Link
                 href="https://payment-link.pagar.me/pl_AaWwRN56yZXKRgBSOU351Y7Jxoe8m0BL"

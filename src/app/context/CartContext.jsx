@@ -7,6 +7,7 @@ const STORAGE_KEY = "fazenda-cart";
 export function CartProvider({ children }) {
   const [items, setItems] = useState([]);
   const [loaded, setLoaded] = useState(false);
+  const [ultimoAdicionado, setUltimoAdicionado] = useState(null);
 
   useEffect(() => {
     try {
@@ -28,6 +29,12 @@ export function CartProvider({ children }) {
   }, [items, loaded]);
 
   const addItem = (produto, quantidade = 1) => {
+    setUltimoAdicionado({
+      key: Date.now(),
+      titulo: produto.produto,
+      foto: produto.imagens?.[0],
+      quantidade,
+    });
     setItems((current) => {
       const existing = current.find((i) => i.id === produto.id);
       if (existing) {
@@ -65,7 +72,7 @@ export function CartProvider({ children }) {
 
   return (
     <CartContext.Provider
-      value={{ items, addItem, removeItem, updateQuantity, clearCart, subtotal, totalItens, loaded }}
+      value={{ items, ultimoAdicionado, addItem, removeItem, updateQuantity, clearCart, subtotal, totalItens, loaded }}
     >
       {children}
     </CartContext.Provider>

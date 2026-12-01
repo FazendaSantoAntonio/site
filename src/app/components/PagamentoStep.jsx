@@ -8,14 +8,40 @@ import CardPaymentForm from "./CardPaymentForm";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faQrcode, faBarcode, faCreditCard, faCopy, faCheck,
-  faArrowRotateRight, faCircleCheck, faTriangleExclamation, faArrowLeft,
+  faArrowRotateRight, faCircleCheck, faTriangleExclamation, faArrowLeft, faArrowRight,
 } from "@fortawesome/free-solid-svg-icons";
 
 const PIX_CHAVE = process.env.NEXT_PUBLIC_PIX_CHAVE || "62989928000106";
+// Pagar.me só é oferecido quando a chave pública está configurada.
+const PAGARME_ATIVO = !!process.env.NEXT_PUBLIC_PAGARME_PUBLIC_KEY;
 const PIX_NOME = "Queijo Fazenda Santo Antônio";
 const PIX_CIDADE = "Alagoa";
 
 const formatBRL = (v) => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+function OpcaoPagamento({ icon, titulo, detalhe, destaque, onClick, disabled, carregando }) {
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      className="group flex w-full items-center gap-4 rounded-2xl border border-cardBorder bg-white p-4 text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-gold hover:shadow-card disabled:opacity-60"
+    >
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-lg text-gold">
+        <FontAwesomeIcon icon={icon} />
+      </span>
+      <span className="flex-1">
+        <span className="flex items-center gap-2 font-display text-lg text-primary">
+          {titulo}
+          {destaque && (
+            <span className="rounded-full bg-olive px-2 py-0.5 font-sans text-xs font-semibold text-cream">{destaque}</span>
+          )}
+        </span>
+        <span className="block text-xs text-primary/70">{carregando ? "Gerando..." : detalhe}</span>
+      </span>
+      <FontAwesomeIcon icon={faArrowRight} className="text-primary/70 transition-transform duration-300 group-hover:translate-x-1" />
+    </button>
+  );
+}
 
 function CopiarBotao({ texto }) {
   const [copiado, setCopiado] = useState(false);
@@ -114,6 +140,27 @@ export default function PagamentoStep({ order, profileCpf }) {
     }
   };
 
+  // Acompanha o pedido sozinho: quando o webhook (Pix automático/boleto/cartão)
+  // ou o admin (Pix manual) marcar como pago, a tela muda sem o cliente fazer nada.
+  const aguardando = (resultado?.tipo === "pix" || resultado?.tipo === "boleto") && statusAtual !== "pago";
+  useEffect(() => {
+    if (!aguardando) return;
+    const inicio = Date.now();
+    const timer = setInterval(async () => {
+      if (document.hidden) return;
+      if (Date.now() - inicio > 30 * 60 * 1000) {
+        clearInterval(timer);
+        return;
+      }
+      const { data } = await supabase.from("orders").select("status, payment_status").eq("id", order.id).single();
+      if (data?.status === "pago" || data?.payment_status === "pago") {
+        setStatusAtual("pago");
+        clearInterval(timer);
+      }
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [aguardando, order.id]);
+
   const reiniciar = () => {
     setMetodo(null);
     setMostrarFormCartao(false);
@@ -172,7 +219,7 @@ export default function PagamentoStep({ order, profileCpf }) {
           <FontAwesomeIcon icon={faArrowRotateRight} className={verificando ? "animate-spin" : ""} />
           {verificando ? "Verificando..." : "Já paguei, verificar"}
         </button>
-        <p className="text-xs text-primary/50">
+        <p className="text-xs text-primary/70">
           Pague <strong>{formatBRL(order.total)}</strong>. A confirmação do Pix é manual: envie o comprovante para agilizar.{" "}
           <Link href={`https://wa.me/5535998647172?text=${mensagemWhats}`} target="_blank" className="font-semibold text-terracotta">
             Enviar no WhatsApp
@@ -226,7 +273,7 @@ export default function PagamentoStep({ order, profileCpf }) {
             {erro}
           </p>
         )}
-        <button onClick={reiniciar} className="text-xs font-medium text-primary/50">Voltar</button>
+        <button onClick={reiniciar} className="text-xs font-medium text-primary/70">Voltar</button>
       </div>
     );
   }
@@ -234,41 +281,72 @@ export default function PagamentoStep({ order, profileCpf }) {
   return (
     <div className="flex flex-col items-center gap-5 text-center">
       <h2 className="font-display text-2xl text-primary">Pedido #{order.id.slice(0, 8)} registrado!</h2>
-      <p className="max-w-sm text-primary/70">Escolha como prefere pagar:</p>
+      <p className="max-w-sm text-primary/70">
+        Total <strong>{formatBRL(order.total)}</strong>. Escolha como prefere pagar:
+      </p>
 
-      {!profileCpf && (
-        <input
-          value={cpf}
-          onChange={(e) => setCpf(e.target.value)}
-          placeholder="CPF (necessário para boleto ou cartão)"
-          maxLength={14}
-          className="w-full max-w-xs rounded-lg border border-cardBorder bg-white px-4 py-2.5 text-center outline-none focus:border-gold"
-        />
+      {PAGARME_ATIVO && !profileCpf && (
+        <div className="w-full max-w-sm text-left">
+          <label htmlFor="cpf-pagamento" className="text-sm font-medium text-primary">CPF do pagador</label>
+          <input
+            id="cpf-pagamento"
+            inputMode="numeric"
+            value={cpf}
+            onChange={(e) => setCpf(e.target.value)}
+            placeholder="Somente números"
+            maxLength={14}
+            className="mt-1 w-full rounded-lg border border-cardBorder bg-white px-4 py-2.5 outline-none focus:border-gold"
+          />
+          <p className="mt-1 text-xs text-primary/70">Exigido pelo banco para Pix automático, boleto e cartão.</p>
+        </div>
       )}
 
-      <div className="flex flex-wrap justify-center gap-3">
-        <button onClick={gerarPixEstatico} className="btn-primary disabled:opacity-60">
-          <FontAwesomeIcon icon={faQrcode} />
-          Pagar com Pix
-        </button>
-        <button onClick={() => criarPagamento("boleto")} disabled={processando} className="btn-outline disabled:opacity-60">
-          <FontAwesomeIcon icon={faBarcode} />
-          {processando && metodo === "boleto" ? "Gerando..." : "Boleto"}
-        </button>
-        <button
-          onClick={() => {
-            if (!cpfValido()) {
-              setErro("Informe um CPF válido para continuar.");
-              return;
-            }
-            setErro("");
-            setMostrarFormCartao(true);
-          }}
-          className="btn-outline"
-        >
-          <FontAwesomeIcon icon={faCreditCard} />
-          Cartão de crédito
-        </button>
+      <div className="flex w-full max-w-sm flex-col gap-3 text-left">
+        {PAGARME_ATIVO ? (
+          <>
+            <OpcaoPagamento
+              icon={faQrcode}
+              titulo="Pix"
+              detalhe="Confirmação automática em segundos"
+              destaque="Recomendado"
+              carregando={processando && metodo === "pix"}
+              disabled={processando}
+              onClick={() => criarPagamento("pix")}
+            />
+            <OpcaoPagamento
+              icon={faCreditCard}
+              titulo="Cartão de crédito"
+              detalhe="Em até 12x"
+              onClick={() => {
+                if (!cpfValido()) {
+                  setErro("Informe um CPF válido para continuar.");
+                  return;
+                }
+                setErro("");
+                setMostrarFormCartao(true);
+              }}
+            />
+            <OpcaoPagamento
+              icon={faBarcode}
+              titulo="Boleto"
+              detalhe="Vence em 3 dias · compensa em até 3 dias úteis"
+              carregando={processando && metodo === "boleto"}
+              disabled={processando}
+              onClick={() => criarPagamento("boleto")}
+            />
+            <button onClick={gerarPixEstatico} className="self-center text-xs font-semibold text-terracotta underline">
+              Prefiro pagar com Pix e enviar o comprovante
+            </button>
+          </>
+        ) : (
+          <OpcaoPagamento
+            icon={faQrcode}
+            titulo="Pix"
+            detalhe="QR Code e copia e cola · confirmação após o comprovante"
+            destaque="Disponível"
+            onClick={gerarPixEstatico}
+          />
+        )}
       </div>
 
       {erro && (
@@ -278,7 +356,7 @@ export default function PagamentoStep({ order, profileCpf }) {
         </p>
       )}
 
-      <p className="text-xs text-primary/50">
+      <p className="text-xs text-primary/70">
         Prefere combinar direto?{" "}
         <Link href={`https://wa.me/5535998647172?text=${mensagemWhats}`} target="_blank" className="font-semibold text-terracotta">
           Fale no WhatsApp

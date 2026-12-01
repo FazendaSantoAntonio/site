@@ -40,7 +40,7 @@ export default function SeloPremios() {
             </span>
             <div>
               <p className="font-display text-sm text-primary md:text-base">{item.title}</p>
-              <p className="text-xs text-primary/60">{item.text}</p>
+              <p className="text-xs text-primary/70">{item.text}</p>
             </div>
           </div>
         ))}

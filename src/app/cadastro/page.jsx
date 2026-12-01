@@ -56,7 +56,7 @@ export default function Cadastro() {
         <div className="card-surface flex w-full max-w-sm flex-col items-center gap-4 p-8 text-center">
           <FontAwesomeIcon icon={faEnvelopeCircleCheck} className="text-4xl text-terracotta" />
           <h1 className="font-display text-2xl text-primary">Quase lá!</h1>
-          <p className="text-sm text-primary/60">
+          <p className="text-sm text-primary/70">
             Enviamos um link de confirmação para <strong>{form.email}</strong>.
             Clique no link do e-mail para ativar sua conta e depois volte para entrar.
           </p>
@@ -70,7 +70,7 @@ export default function Cadastro() {
     <div className="flex min-h-[70vh] items-center justify-center bg-light px-5 py-16">
       <div className="card-surface w-full max-w-sm p-8">
         <h1 className="text-center font-display text-2xl text-primary">Criar conta</h1>
-        <p className="mt-2 text-center text-sm text-primary/60">
+        <p className="mt-2 text-center text-sm text-primary/70">
           Cadastre-se para acompanhar seus pedidos.
         </p>
 
@@ -128,7 +128,7 @@ export default function Cadastro() {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-primary/60">
+        <p className="mt-6 text-center text-sm text-primary/70">
           Já tem conta?{" "}
           <Link href="/entrar" className="font-semibold text-terracotta">
             Entrar

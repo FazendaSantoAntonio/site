@@ -11,7 +11,7 @@ const StatCard = ({ icon, label, value, href }) => (
       <FontAwesomeIcon icon={icon} />
     </span>
     <div>
-      <p className="text-sm text-primary/60">{label}</p>
+      <p className="text-sm text-primary/70">{label}</p>
       <p className="font-display text-2xl text-primary">{value}</p>
     </div>
   </Link>
@@ -42,7 +42,7 @@ export default function AdminDashboard() {
   return (
     <div>
       <h1 className="section-title">Dashboard</h1>
-      <p className="mt-2 text-primary/60">Visão geral da loja.</p>
+      <p className="mt-2 text-primary/70">Visão geral da loja.</p>
 
       <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard icon={faCheese} label="Produtos cadastrados" value={loading ? "..." : stats.produtos} href="/admin/produtos" />

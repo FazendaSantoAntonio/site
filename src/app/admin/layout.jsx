@@ -39,7 +39,7 @@ export default function AdminLayout({ children }) {
   if (loading || !user || !isAdmin) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center bg-light">
-        <p className="text-primary/60">
+        <p className="text-primary/70">
           {loading ? "Carregando..." : "Verificando acesso..."}
         </p>
       </div>

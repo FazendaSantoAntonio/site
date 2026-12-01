@@ -53,7 +53,7 @@ export default function Conta() {
   if (loading || !user) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center bg-light">
-        <p className="text-primary/60">Carregando...</p>
+        <p className="text-primary/70">Carregando...</p>
       </div>
     );
   }
@@ -65,13 +65,13 @@ export default function Conta() {
           <div>
             <span className="eyebrow">Minha conta</span>
             <h1 className="section-title mt-1">{profile?.full_name || user.email}</h1>
-            <p className="mt-1 text-sm text-primary/60">{user.email}</p>
+            <p className="mt-1 text-sm text-primary/70">{user.email}</p>
           </div>
           <div className="flex items-center gap-3">
             {profile?.role === "admin" && (
               <Link href="/admin" className="btn-outline text-sm">Painel admin</Link>
             )}
-            <button onClick={signOut} className="flex items-center gap-2 text-sm font-medium text-primary/60 hover:text-terracotta">
+            <button onClick={signOut} className="flex items-center gap-2 text-sm font-medium text-primary/70 hover:text-terracotta">
               <FontAwesomeIcon icon={faRightFromBracket} />
               Sair
             </button>
@@ -86,15 +86,15 @@ export default function Conta() {
             </h2>
 
             {dataLoading ? (
-              <p className="mt-4 text-primary/60">Carregando pedidos...</p>
+              <p className="mt-4 text-primary/70">Carregando pedidos...</p>
             ) : orders.length === 0 ? (
-              <p className="mt-4 text-primary/60">Você ainda não fez nenhum pedido.</p>
+              <p className="mt-4 text-primary/70">Você ainda não fez nenhum pedido.</p>
             ) : (
               <div className="mt-4 flex flex-col gap-4">
                 {orders.map((order) => (
                   <div key={order.id} className="card-surface p-5">
                     <div className="flex items-center justify-between">
-                      <p className="text-sm text-primary/60">
+                      <p className="text-sm text-primary/70">
                         {new Date(order.created_at).toLocaleDateString("pt-BR")}
                       </p>
                       <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">

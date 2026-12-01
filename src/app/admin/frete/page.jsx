@@ -59,7 +59,7 @@ export default function AdminFrete() {
   return (
     <div>
       <h1 className="section-title">Frete</h1>
-      <p className="mt-2 max-w-xl text-primary/60">
+      <p className="mt-2 max-w-xl text-primary/70">
         Tabela fixa por região, usada como reserva quando o cálculo dos
         Correios estiver indisponível. A regra com menor &quot;ordem&quot; é testada primeiro;
         deixe os estados em branco na última regra para servir de padrão
@@ -67,7 +67,7 @@ export default function AdminFrete() {
       </p>
 
       {loading ? (
-        <p className="mt-8 text-primary/60">Carregando...</p>
+        <p className="mt-8 text-primary/70">Carregando...</p>
       ) : (
         <div className="mt-8 flex flex-col gap-3">
           {rules.map((rule) => (
@@ -77,7 +77,7 @@ export default function AdminFrete() {
                 onChange={(e) => updateRule(rule.id, "regiao", e.target.value)}
                 className="min-w-[180px] flex-1 rounded-lg border border-cardBorder px-3 py-2 text-sm outline-none focus:border-gold"
               />
-              <span className="text-xs text-primary/50">UF: {rule.estados?.join(", ") || "todos"}</span>
+              <span className="text-xs text-primary/70">UF: {rule.estados?.join(", ") || "todos"}</span>
               <input
                 type="number" step="0.01"
                 value={rule.preco}
@@ -98,7 +98,7 @@ export default function AdminFrete() {
               <button onClick={() => saveRule(rule)} className="text-olive hover:text-terracotta">
                 <FontAwesomeIcon icon={faFloppyDisk} />
               </button>
-              <button onClick={() => deleteRule(rule.id)} className="text-primary/50 hover:text-terracotta">
+              <button onClick={() => deleteRule(rule.id)} className="text-primary/70 hover:text-terracotta">
                 <FontAwesomeIcon icon={faTrash} />
               </button>
             </div>
@@ -108,19 +108,19 @@ export default function AdminFrete() {
 
       <form onSubmit={addRule} className="card-surface mt-6 flex flex-wrap items-end gap-3 p-4">
         <div className="flex-1 min-w-[180px]">
-          <label className="text-xs text-primary/60">Região</label>
+          <label className="text-xs text-primary/70">Região</label>
           <input required value={novo.regiao} onChange={(e) => setNovo({ ...novo, regiao: e.target.value })} className="mt-1 w-full rounded-lg border border-cardBorder px-3 py-2 text-sm outline-none focus:border-gold" />
         </div>
         <div>
-          <label className="text-xs text-primary/60">UF (separadas por vírgula)</label>
+          <label className="text-xs text-primary/70">UF (separadas por vírgula)</label>
           <input value={novo.estados} onChange={(e) => setNovo({ ...novo, estados: e.target.value })} placeholder="MG, SP" className="mt-1 w-32 rounded-lg border border-cardBorder px-3 py-2 text-sm outline-none focus:border-gold" />
         </div>
         <div>
-          <label className="text-xs text-primary/60">Preço (R$)</label>
+          <label className="text-xs text-primary/70">Preço (R$)</label>
           <input required type="number" step="0.01" value={novo.preco} onChange={(e) => setNovo({ ...novo, preco: e.target.value })} className="mt-1 w-24 rounded-lg border border-cardBorder px-3 py-2 text-sm outline-none focus:border-gold" />
         </div>
         <div>
-          <label className="text-xs text-primary/60">Prazo (dias)</label>
+          <label className="text-xs text-primary/70">Prazo (dias)</label>
           <input type="number" value={novo.prazo_dias} onChange={(e) => setNovo({ ...novo, prazo_dias: e.target.value })} className="mt-1 w-20 rounded-lg border border-cardBorder px-3 py-2 text-sm outline-none focus:border-gold" />
         </div>
         <button type="submit" className="btn-outline text-sm">

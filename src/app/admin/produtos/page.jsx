@@ -52,14 +52,14 @@ export default function AdminProdutos() {
       </div>
 
       {loading ? (
-        <p className="mt-8 text-primary/60">Carregando...</p>
+        <p className="mt-8 text-primary/70">Carregando...</p>
       ) : produtos.length === 0 ? (
-        <p className="mt-8 text-primary/60">Nenhum produto cadastrado ainda.</p>
+        <p className="mt-8 text-primary/70">Nenhum produto cadastrado ainda.</p>
       ) : (
         <div className="mt-8 overflow-x-auto">
           <table className="w-full min-w-[640px] border-collapse text-left">
             <thead>
-              <tr className="border-b border-cardBorder text-xs uppercase tracking-wide text-primary/50">
+              <tr className="border-b border-cardBorder text-xs uppercase tracking-wide text-primary/70">
                 <th className="py-2">Foto</th>
                 <th className="py-2">Produto</th>
                 <th className="py-2">Preço</th>
@@ -85,7 +85,7 @@ export default function AdminProdutos() {
                     <button
                       onClick={() => toggleAtivo(p)}
                       className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                        p.ativo ? "bg-olive/20 text-olive" : "bg-primary/10 text-primary/50"
+                        p.ativo ? "bg-olive/20 text-olive" : "bg-primary/10 text-primary/70"
                       }`}
                     >
                       {p.ativo ? "Ativo" : "Inativo"}
@@ -93,10 +93,10 @@ export default function AdminProdutos() {
                   </td>
                   <td className="py-3">
                     <div className="flex items-center gap-3">
-                      <Link href={`/admin/produtos/${p.id}`} className="text-primary/60 hover:text-terracotta">
+                      <Link href={`/admin/produtos/${p.id}`} className="text-primary/70 hover:text-terracotta">
                         <FontAwesomeIcon icon={faPen} />
                       </Link>
-                      <button onClick={() => handleDelete(p.id)} className="text-primary/60 hover:text-terracotta">
+                      <button onClick={() => handleDelete(p.id)} className="text-primary/70 hover:text-terracotta">
                         <FontAwesomeIcon icon={faTrash} />
                       </button>
                     </div>

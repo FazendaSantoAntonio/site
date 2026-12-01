@@ -81,11 +81,11 @@ export default function Footer() {
 
       <div className="border-t border-gold/20 py-6">
         <div className="container-page flex flex-col items-center justify-between gap-3 text-center md:flex-row md:text-left">
-          <p className="text-xs text-cream/60">
+          <p className="text-xs text-cream/75">
             Queijo Fazenda Santo Antônio &mdash; Todos os Direitos Reservados, {ano}
           </p>
           <div className="flex items-center gap-2">
-            <p className="text-xs text-cream/60">Desenvolvido por</p>
+            <p className="text-xs text-cream/75">Desenvolvido por</p>
             <a
               href="https://rixxer.com.br"
               target="_blank"

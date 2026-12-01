@@ -17,8 +17,8 @@ module.exports = {
         ink: '#2A1B14',
         secondary: '#C7A15A', // bronze/ouro da fita "Santo Antônio"
         gold: '#C7A15A',
-        tertiary: '#BD5B2C', // terracota da casca do queijo — CTAs, preço
-        terracotta: '#BD5B2C',
+        tertiary: '#A9491C', // terracota da casca do queijo — CTAs, preço
+        terracotta: '#A9491C',
         olive: '#4B5A3A', // verde do pasto — selos naturais
         cardBorder: '#EADFC9',
       },

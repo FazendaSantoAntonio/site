@@ -38,7 +38,7 @@ export default function Entrar() {
     <div className="flex min-h-[70vh] items-center justify-center bg-light px-5 py-16">
       <div className="card-surface w-full max-w-sm p-8">
         <h1 className="text-center font-display text-2xl text-primary">Entrar</h1>
-        <p className="mt-2 text-center text-sm text-primary/60">
+        <p className="mt-2 text-center text-sm text-primary/70">
           Acesse sua conta para ver seus pedidos.
         </p>
 
@@ -74,7 +74,7 @@ export default function Entrar() {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-primary/60">
+        <p className="mt-6 text-center text-sm text-primary/70">
           Ainda não tem conta?{" "}
           <Link href="/cadastro" className="font-semibold text-terracotta">
             Cadastre-se

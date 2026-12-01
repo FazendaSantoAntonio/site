@@ -28,8 +28,8 @@ export default function EditarProduto() {
     }
   };
 
-  if (loading) return <p className="text-primary/60">Carregando...</p>;
-  if (!produto) return <p className="text-primary/60">Produto não encontrado.</p>;
+  if (loading) return <p className="text-primary/70">Carregando...</p>;
+  if (!produto) return <p className="text-primary/70">Produto não encontrado.</p>;
 
   return (
     <div>

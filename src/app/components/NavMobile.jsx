@@ -58,7 +58,7 @@ export default function NavMobile() {
           <Link href="/carrinho" className="relative text-gold">
             <FontAwesomeIcon icon={faCartShopping} className="text-2xl" />
             {totalItens > 0 && (
-              <span className="absolute -right-2 -top-2 flex h-4 w-4 items-center justify-center rounded-full bg-terracotta text-[10px] font-bold text-cream">
+              <span className="absolute -right-2 -top-2 flex h-4 w-4 items-center justify-center rounded-full bg-terracotta text-xs font-bold text-cream">
                 {totalItens}
               </span>
             )}

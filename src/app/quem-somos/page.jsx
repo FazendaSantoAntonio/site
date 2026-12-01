@@ -156,7 +156,7 @@ export default function QuemSomos() {
                 </span>
                 <span className="text-xs font-semibold uppercase tracking-wide text-terracotta">{m.ano}</span>
                 <p className="font-display text-base text-primary">{m.titulo}</p>
-                <p className="text-sm text-primary/60">{m.texto}</p>
+                <p className="text-sm text-primary/70">{m.texto}</p>
               </div>
             ))}
           </div>

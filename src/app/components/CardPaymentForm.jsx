@@ -83,7 +83,7 @@ export default function CardPaymentForm({ onToken, processando, valorTotal }) {
       </div>
 
       <div>
-        <label className="mb-1 block text-left text-xs font-medium text-primary/60">Parcelas</label>
+        <label className="mb-1 block text-left text-xs font-medium text-primary/70">Parcelas</label>
         <select
           value={parcelas}
           onChange={(e) => setParcelas(Number(e.target.value))}
@@ -110,7 +110,7 @@ export default function CardPaymentForm({ onToken, processando, valorTotal }) {
         <FontAwesomeIcon icon={faCreditCard} />
         {tokenizando ? "Validando cartão..." : processando ? "Processando pagamento..." : "Pagar com cartão"}
       </button>
-      <p className="text-center text-[11px] text-primary/40">
+      <p className="text-center text-xs text-primary/70">
         Valores das parcelas são estimados sem juros; o valor final pode variar conforme as taxas do cartão.
       </p>
     </form>
