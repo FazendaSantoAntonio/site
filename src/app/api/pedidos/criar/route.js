@@ -35,6 +35,16 @@ export async function POST(request) {
 
   const supabase = supabaseAdmin();
 
+  // Evita spam de pedidos: no máximo 10 pendentes por cliente
+  const { count: pendentes } = await supabase
+    .from("orders")
+    .select("id", { count: "exact", head: true })
+    .eq("profile_id", user.id)
+    .eq("status", "pendente");
+  if ((pendentes ?? 0) >= 10) {
+    return erro("Você tem muitos pedidos aguardando pagamento. Conclua ou cancele algum antes de criar outro.", 429);
+  }
+
   // 1. Preços reais, direto do banco
   const { data: produtos, error: produtosError } = await supabase
     .from("produtos")

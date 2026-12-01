@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { supabase } from "../../../config/supabase";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -13,7 +13,7 @@ import { formatarKg, passoKg, precoUnitario, rotuloQuantidade, vendidoPorKg } fr
 
 const isPremiado = (text = "") => /pr[eê]mio|premiad/i.test(text);
 
-export default function Detalhes() {
+function DetalhesProduto() {
   const searchParams = useSearchParams();
   const id = searchParams.get("id");
 
@@ -165,5 +165,20 @@ export default function Detalhes() {
         </div>
       </div>
     </div>
+  );
+}
+
+// useSearchParams precisa de <Suspense> para a página poder ser gerada no build.
+export default function Detalhes() {
+  return (
+    <Suspense
+      fallback={
+        <div className="container-page flex min-h-[50vh] items-center justify-center bg-light py-20">
+          <p className="text-primary/70">Carregando produto...</p>
+        </div>
+      }
+    >
+      <DetalhesProduto />
+    </Suspense>
   );
 }
