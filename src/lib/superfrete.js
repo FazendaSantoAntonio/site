@@ -4,7 +4,10 @@
 // A loja paga só a etiqueta, na hora de postar.
 const SERVICOS_CORREIOS = "1,2"; // 1 = PAC, 2 = SEDEX
 
-export const superfreteAtivo = () => Boolean(process.env.SUPERFRETE_TOKEN);
+// tolera espaços, aspas e o prefixo "Bearer" colados junto com o token
+const token = () => (process.env.SUPERFRETE_TOKEN || "").trim().replace(/^["']|["']$/g, "").replace(/^Bearer\s+/i, "").trim();
+
+export const superfreteAtivo = () => Boolean(token());
 
 const soDigitos = (v) => (v || "").replace(/\D/g, "");
 
@@ -16,7 +19,7 @@ const minimo = (valor, min) => Math.max(Number(valor) || 0, min);
  * Devolve só as opções dos Correios: [{ servico, preco, prazoDias, origem }]
  */
 export async function cotarCorreiosNaSuperFrete({ cepDestino, produtos }) {
-  const base = process.env.SUPERFRETE_BASE_URL || "https://api.superfrete.com";
+  const base = (process.env.SUPERFRETE_BASE_URL || "https://api.superfrete.com").trim().replace(/\/+$/, "");
   const origem = soDigitos(process.env.SUPERFRETE_CEP_ORIGEM || process.env.MELHORENVIO_CEP_ORIGEM || "37458000");
   const seguro = produtos.reduce((s, p) => s + Number(p.insurance_value ?? 0), 0);
 
@@ -25,7 +28,7 @@ export async function cotarCorreiosNaSuperFrete({ cepDestino, produtos }) {
     headers: {
       "Content-Type": "application/json",
       Accept: "application/json",
-      Authorization: `Bearer ${process.env.SUPERFRETE_TOKEN}`,
+      Authorization: `Bearer ${token()}`,
       "User-Agent": `Fazenda Santo Antonio (${process.env.SUPERFRETE_CONTATO_EMAIL || "contato@queijofazendasantoantonio.com.br"})`,
     },
     body: JSON.stringify({
