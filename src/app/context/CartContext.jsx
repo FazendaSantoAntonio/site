@@ -1,5 +1,6 @@
 "use client";
 import { createContext, useContext, useEffect, useState } from "react";
+import { passoKg, precoUnitario, vendidoPorKg } from "../../lib/preco";
 
 const CartContext = createContext(null);
 const STORAGE_KEY = "fazenda-cart";
@@ -34,6 +35,7 @@ export function CartProvider({ children }) {
       titulo: produto.produto,
       foto: produto.imagens?.[0],
       quantidade,
+      passo: vendidoPorKg(produto) ? passoKg(produto) : null,
     });
     setItems((current) => {
       const existing = current.find((i) => i.id === produto.id);
@@ -47,7 +49,8 @@ export function CartProvider({ children }) {
         {
           id: produto.id,
           titulo: produto.produto,
-          preco: Number(produto.valor),
+          preco: precoUnitario(produto),
+          passo: vendidoPorKg(produto) ? passoKg(produto) : null,
           foto: produto.imagens?.[0],
           quantidade,
         },
@@ -68,7 +71,8 @@ export function CartProvider({ children }) {
   const clearCart = () => setItems([]);
 
   const subtotal = items.reduce((sum, i) => sum + i.preco * i.quantidade, 0);
-  const totalItens = items.reduce((sum, i) => sum + i.quantidade, 0);
+  // item por quilo conta como 1 item (a quantidade dele são "passos" de peso)
+  const totalItens = items.reduce((sum, i) => sum + (i.passo ? 1 : i.quantidade), 0);
 
   return (
     <CartContext.Provider

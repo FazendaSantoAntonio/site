@@ -9,6 +9,7 @@
 import { supabaseAdmin } from "./servidor";
 import { calcularFrete as calcularNoMelhorEnvio } from "./melhorenvio";
 import { ufDoCep } from "./cep";
+import { pesoUnitario, precoUnitario } from "./preco";
 
 export const FRETE_GRATIS_A_PARTIR_DE = 1000;
 const AVISO = "Valor estimado pela tabela dos Correios para o seu estado e o peso do pedido.";
@@ -22,8 +23,8 @@ async function cotarCorreiosNoMelhorEnvio(cep, itens, produtos) {
       width: p?.largura_cm ?? 15,
       height: p?.altura_cm ?? 10,
       length: p?.comprimento_cm ?? 15,
-      weight: p?.peso_kg ?? 0.5,
-      insurance_value: Number(p?.valor ?? 0) * item.quantidade,
+      weight: p ? pesoUnitario(p) : 0.5,
+      insurance_value: p ? precoUnitario(p) * item.quantidade : 0,
       quantity: item.quantidade,
     };
   });
@@ -49,7 +50,7 @@ export async function cotarFrete(cep, itens) {
 
   const { data: produtos, error } = await supabase
     .from("produtos")
-    .select("id, peso_kg, altura_cm, largura_cm, comprimento_cm, valor")
+    .select("id, peso_kg, altura_cm, largura_cm, comprimento_cm, valor, venda_por_kg, passo_kg")
     .in("id", itens.map((i) => i.id));
   if (error || !produtos) throw new Error("Não foi possível carregar os produtos do carrinho.");
 
@@ -67,7 +68,7 @@ export async function cotarFrete(cep, itens) {
 async function cotarPelaTabela(supabase, cep, itens, produtos) {
   const pesoTotal = itens.reduce((soma, item) => {
     const produto = produtos.find((p) => p.id === item.id);
-    return soma + Number(produto?.peso_kg ?? 0.5) * item.quantidade;
+    return soma + (produto ? pesoUnitario(produto) : 0.5) * item.quantidade;
   }, 0);
 
   const uf = ufDoCep(cep);

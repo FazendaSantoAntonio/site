@@ -1,5 +1,6 @@
 import { supabaseAdmin, usuarioDaRequisicao } from "../../../../lib/servidor";
 import { cotarFrete, FRETE_GRATIS_A_PARTIR_DE } from "../../../../lib/frete";
+import { formatarKg, passoKg, precoUnitario, vendidoPorKg } from "../../../../lib/preco";
 
 export const dynamic = "force-dynamic";
 
@@ -37,7 +38,7 @@ export async function POST(request) {
   // 1. Preços reais, direto do banco
   const { data: produtos, error: produtosError } = await supabase
     .from("produtos")
-    .select("id, produto, valor, ativo")
+    .select("id, produto, valor, ativo, venda_por_kg, passo_kg")
     .in("id", itensConsolidados.map((i) => i.id));
   if (produtosError) return erro("Não foi possível carregar os produtos.", 500);
 
@@ -45,8 +46,10 @@ export async function POST(request) {
   for (const { id, quantidade } of itensConsolidados) {
     const produto = produtos.find((p) => p.id === id);
     if (!produto || !produto.ativo) return erro("Um dos produtos do carrinho não está mais disponível.");
-    const preco = Number(produto.valor);
-    linhas.push({ produto_id: id, titulo: produto.produto, preco_unitario: preco, quantidade, subtotal: arredonda(preco * quantidade) });
+    const preco = precoUnitario(produto);
+    // por kg: cada unidade é um passo de peso, e o título diz qual (ex.: "2x ... (500 g)")
+    const titulo = vendidoPorKg(produto) ? `${produto.produto} (${formatarKg(passoKg(produto))})` : produto.produto;
+    linhas.push({ produto_id: id, titulo, preco_unitario: preco, quantidade, subtotal: arredonda(preco * quantidade) });
   }
   const subtotal = arredonda(linhas.reduce((s, l) => s + l.subtotal, 0));
 

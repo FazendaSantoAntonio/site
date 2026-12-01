@@ -15,6 +15,8 @@ export default function ProductForm({ initialData, onSubmit, submitLabel }) {
     imagens: initialData?.imagens ?? [],
     categoria: initialData?.categoria ?? "queijos",
     ativo: initialData?.ativo ?? true,
+    venda_por_kg: initialData?.venda_por_kg ?? false,
+    passo_kg: initialData?.passo_kg ?? 0.5,
     peso_kg: initialData?.peso_kg ?? 0.5,
     altura_cm: initialData?.altura_cm ?? 10,
     largura_cm: initialData?.largura_cm ?? 15,
@@ -82,7 +84,9 @@ export default function ProductForm({ initialData, onSubmit, submitLabel }) {
     await onSubmit({
       ...form,
       valor: Number(form.valor),
-      peso_kg: Number(form.peso_kg),
+      passo_kg: Number(form.passo_kg),
+      // por kg, cada unidade do carrinho pesa o passo; o frete multiplica pela quantidade
+      peso_kg: form.venda_por_kg ? Number(form.passo_kg) : Number(form.peso_kg),
       altura_cm: Number(form.altura_cm),
       largura_cm: Number(form.largura_cm),
       comprimento_cm: Number(form.comprimento_cm),
@@ -129,7 +133,7 @@ export default function ProductForm({ initialData, onSubmit, submitLabel }) {
       </div>
 
       <div>
-        <label className="text-sm font-medium text-primary">Preço (R$)</label>
+        <label className="text-sm font-medium text-primary">{form.venda_por_kg ? "Preço por kg (R$)" : "Preço (R$)"}</label>
         <input
           required
           type="number"
@@ -143,6 +147,29 @@ export default function ProductForm({ initialData, onSubmit, submitLabel }) {
       </div>
 
       <div>
+        <label className="flex items-center gap-2 text-sm text-primary">
+          <input type="checkbox" name="venda_por_kg" checked={form.venda_por_kg} onChange={handleChange} />
+          Vendido por quilo (queijo de peça)
+        </label>
+        {form.venda_por_kg && (
+          <div className="mt-2 flex items-center gap-2 text-sm text-primary">
+            O cliente compra de
+            <select
+              name="passo_kg"
+              value={form.passo_kg}
+              onChange={handleChange}
+              className="rounded-lg border border-cardBorder bg-white px-3 py-1.5 outline-none focus:border-gold"
+            >
+              <option value="0.25">250 g</option>
+              <option value="0.5">500 g</option>
+              <option value="1">1 kg</option>
+            </select>
+            em {Number(form.passo_kg) < 1 ? `${Number(form.passo_kg) * 1000} g` : "1 kg"}. O preço acima é o do kg.
+          </div>
+        )}
+      </div>
+
+      <div>
         <label className="text-sm font-medium text-primary">Peso e dimensões (para o frete)</label>
         <p className="mb-2 text-xs text-primary/70">
           Da embalagem já pronta para envio. Afeta direto o valor do frete calculado.
@@ -151,8 +178,8 @@ export default function ProductForm({ initialData, onSubmit, submitLabel }) {
           <div>
             <label className="text-xs text-primary/70">Peso (kg)</label>
             <input
-              required type="number" step="0.01" min="0.01"
-              name="peso_kg" value={form.peso_kg} onChange={handleChange}
+              required type="number" step="0.01" min="0.01" disabled={form.venda_por_kg}
+              name="peso_kg" value={form.venda_por_kg ? form.passo_kg : form.peso_kg} onChange={handleChange}
               className="mt-1 w-full rounded-lg border border-cardBorder bg-white px-3 py-2 outline-none focus:border-gold"
             />
           </div>

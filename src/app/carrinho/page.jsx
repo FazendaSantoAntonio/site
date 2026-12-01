@@ -1,4 +1,5 @@
 "use client";
+import { rotuloQuantidade } from "../../lib/preco";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -211,13 +212,15 @@ export default function Carrinho() {
                 )}
                 <div className="flex-1">
                   <p className="font-display text-base text-primary">{item.titulo}</p>
-                  <p className="text-sm text-terracotta">{formatBRL(item.preco)}</p>
+                  <p className="text-sm text-terracotta">
+                    {item.passo ? `${formatBRL(item.preco / item.passo)}/kg` : formatBRL(item.preco)}
+                  </p>
                 </div>
                 <div className="flex items-center gap-3 rounded-full border border-cardBorder px-3 py-1.5">
                   <button aria-label="Diminuir" onClick={() => updateQuantity(item.id, item.quantidade - 1)} className="text-primary/70 hover:text-terracotta">
                     <FontAwesomeIcon icon={faMinus} />
                   </button>
-                  <span className="w-5 text-center text-sm">{item.quantidade}</span>
+                  <span className={`${item.passo ? "w-14" : "w-5"} text-center text-sm`}>{rotuloQuantidade(item.passo, item.quantidade)}</span>
                   <button aria-label="Aumentar" onClick={() => updateQuantity(item.id, item.quantidade + 1)} className="text-primary/70 hover:text-terracotta">
                     <FontAwesomeIcon icon={faPlus} />
                   </button>

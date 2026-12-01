@@ -7,6 +7,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faAward, faCartPlus, faCheck, faMagnifyingGlass, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { CATEGORIAS } from "../../lib/categorias";
 import { useCart } from "../context/CartContext";
+import { vendidoPorKg } from "../../lib/preco";
 
 const isPremiado = (text = "") => /pr[eê]mio|premiad/i.test(text);
 
@@ -54,6 +55,7 @@ const Card = ({ produto }) => {
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
           <span className="font-display text-xl text-terracotta">
             {numberFormatted}
+            {vendidoPorKg(produto) && <span className="text-sm text-primary/70">/kg</span>}
           </span>
           <button
             onClick={handleAdd}

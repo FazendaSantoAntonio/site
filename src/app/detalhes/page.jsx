@@ -9,6 +9,7 @@ import { faAward, faMinus, faPlus, faCartPlus, faCheck } from "@fortawesome/free
 import { useCart } from "../context/CartContext";
 import CalculadoraFrete from "../components/CalculadoraFrete";
 import { rotuloCategoria } from "../../lib/categorias";
+import { formatarKg, passoKg, precoUnitario, rotuloQuantidade, vendidoPorKg } from "../../lib/preco";
 
 const isPremiado = (text = "") => /pr[eê]mio|premiad/i.test(text);
 
@@ -66,6 +67,9 @@ export default function Detalhes() {
     currency: "BRL",
   });
   const imagens = produto.imagens || [];
+  const porKg = vendidoPorKg(produto);
+  const passo = porKg ? passoKg(produto) : null;
+  const totalLinha = precoUnitario(produto) * count;
 
   return (
     <div className="bg-light py-12 md:py-16">
@@ -107,14 +111,23 @@ export default function Detalhes() {
           <Link href="/#produtos" className="eyebrow hover:underline">{rotuloCategoria(produto.categoria)}</Link>
           <h1 className="mt-1 font-display text-3xl md:text-4xl">{produto.produto}</h1>
           <p className="mt-3 text-primary/70">{produto.shortdescription}</p>
-          <p className="mt-6 font-display text-3xl text-terracotta">{numberFormatted}</p>
+          <p className="mt-6 font-display text-3xl text-terracotta">
+            {numberFormatted}
+            {porKg && <span className="text-lg text-primary/70"> / kg</span>}
+          </p>
+          {porKg && (
+            <p className="mt-1 text-sm text-primary/70">
+              Vendido por peso, de {formatarKg(passo)} em {formatarKg(passo)}. O peso real da peça pode variar
+              um pouco; confirmamos o valor final no atendimento.
+            </p>
+          )}
 
           <div className="mt-8 flex items-center gap-5">
             <div className="flex items-center gap-4 rounded-full border border-cardBorder px-4 py-2">
               <button aria-label="Diminuir quantidade" onClick={() => setCount(Math.max(1, count - 1))} className="text-primary/70 hover:text-terracotta">
                 <FontAwesomeIcon icon={faMinus} />
               </button>
-              <span className="w-6 text-center">{count}</span>
+              <span className={`${porKg ? "w-16" : "w-6"} text-center`}>{rotuloQuantidade(passo, count)}</span>
               <button aria-label="Aumentar quantidade" onClick={() => setCount(count + 1)} className="text-primary/70 hover:text-terracotta">
                 <FontAwesomeIcon icon={faPlus} />
               </button>
@@ -134,11 +147,16 @@ export default function Detalhes() {
               {added ? "Adicionado ao carrinho" : "Adicionar ao carrinho"}
             </button>
           </div>
+          {porKg && (
+            <p className="mt-3 text-sm font-semibold text-primary">
+              Total: {totalLinha.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+            </p>
+          )}
 
           <CalculadoraFrete
             produtoId={produto.id}
             quantidade={count}
-            subtotal={Number(produto.valor) * count}
+            subtotal={totalLinha}
           />
 
           <div className="mt-10 border-t border-cardBorder pt-6 text-sm text-primary/70">

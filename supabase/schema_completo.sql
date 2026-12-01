@@ -94,6 +94,9 @@ create table produtos (
   avaliacao numeric(2, 1) default 5.0,
   linkpagamento text,
   categoria text not null default 'queijos',
+  -- venda por quilo: 'valor' é o preço do kg e o cliente compra em passos de passo_kg
+  venda_por_kg boolean not null default false,
+  passo_kg numeric(4, 2) not null default 0.5,
   ativo boolean not null default true,
   -- usados no cálculo do frete (Correios). Ajuste por produto no admin.
   peso_kg numeric(6, 2) not null default 0.5,
