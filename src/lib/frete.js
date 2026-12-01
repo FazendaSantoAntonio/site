@@ -8,6 +8,7 @@
 // preço do frete NUNCA vir do navegador.
 import { supabaseAdmin } from "./servidor";
 import { calcularFrete as calcularNoMelhorEnvio } from "./melhorenvio";
+import { cotarCorreiosNaSuperFrete, superfreteAtivo } from "./superfrete";
 import { ufDoCep } from "./cep";
 import { pesoUnitario, precoUnitario } from "./preco";
 
@@ -15,8 +16,8 @@ export const FRETE_GRATIS_A_PARTIR_DE = 1000;
 const AVISO = "Valor estimado pela tabela dos Correios para o seu estado e o peso do pedido.";
 
 // Só os serviços dos Correios, mesmo que a conta do Melhor Envio ofereça outros.
-async function cotarCorreiosNoMelhorEnvio(cep, itens, produtos) {
-  const volumes = itens.map((item) => {
+function montarVolumes(itens, produtos) {
+  return itens.map((item) => {
     const p = produtos.find((x) => x.id === item.id);
     return {
       id: item.id,
@@ -28,7 +29,10 @@ async function cotarCorreiosNoMelhorEnvio(cep, itens, produtos) {
       quantity: item.quantidade,
     };
   });
+}
 
+async function cotarCorreiosNoMelhorEnvio(cep, itens, produtos) {
+  const volumes = montarVolumes(itens, produtos);
   const resposta = await calcularNoMelhorEnvio({ cepDestino: cep, produtos: volumes });
   return resposta
     .filter((o) => !o.error && o.price && /correios/i.test(o.company?.name ?? ""))
@@ -54,6 +58,18 @@ export async function cotarFrete(cep, itens) {
     .in("id", itens.map((i) => i.id));
   if (error || !produtos) throw new Error("Não foi possível carregar os produtos do carrinho.");
 
+  // 1. SuperFrete (só precisa do token SUPERFRETE_TOKEN)
+  if (superfreteAtivo()) {
+    try {
+      const opcoes = await cotarCorreiosNaSuperFrete({ cepDestino: cep, produtos: montarVolumes(itens, produtos) });
+      if (opcoes.length > 0) return { opcoes };
+      console.warn("SuperFrete sem opções dos Correios para o CEP; tentando as demais fontes.");
+    } catch (e) {
+      console.error("SuperFrete indisponível, tentando as demais fontes:", e.message);
+    }
+  }
+
+  // 2. Melhor Envio (se estiver conectado)
   try {
     const opcoes = await cotarCorreiosNoMelhorEnvio(cep, itens, produtos);
     if (opcoes.length > 0) return { opcoes };
@@ -61,6 +77,8 @@ export async function cotarFrete(cep, itens) {
   } catch (e) {
     console.error("Melhor Envio indisponível, usando a tabela dos Correios:", e.message);
   }
+
+  // 3. Tabela do admin
 
   return cotarPelaTabela(supabase, cep, itens, produtos);
 }

@@ -1,0 +1,65 @@
+// Cotação dos Correios (PAC e SEDEX) pela API da SuperFrete.
+// Docs: https://superfrete.readme.io — token manual gerado no painel
+// (Integrações → Desenvolvedores), sem OAuth, sem mensalidade.
+// A loja paga só a etiqueta, na hora de postar.
+const SERVICOS_CORREIOS = "1,2"; // 1 = PAC, 2 = SEDEX
+
+export const superfreteAtivo = () => Boolean(process.env.SUPERFRETE_TOKEN);
+
+const soDigitos = (v) => (v || "").replace(/\D/g, "");
+
+// Limites mínimos que os Correios aceitam para PAC/SEDEX (da doc da SuperFrete)
+const minimo = (valor, min) => Math.max(Number(valor) || 0, min);
+
+/**
+ * produtos: [{ quantity, weight, height, width, length, insurance_value }]
+ * Devolve só as opções dos Correios: [{ servico, preco, prazoDias, origem }]
+ */
+export async function cotarCorreiosNaSuperFrete({ cepDestino, produtos }) {
+  const base = process.env.SUPERFRETE_BASE_URL || "https://api.superfrete.com";
+  const origem = soDigitos(process.env.SUPERFRETE_CEP_ORIGEM || process.env.MELHORENVIO_CEP_ORIGEM || "37458000");
+  const seguro = produtos.reduce((s, p) => s + Number(p.insurance_value ?? 0), 0);
+
+  const res = await fetch(`${base}/api/v0/calculator`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      Authorization: `Bearer ${process.env.SUPERFRETE_TOKEN}`,
+      "User-Agent": `Fazenda Santo Antonio (${process.env.SUPERFRETE_CONTATO_EMAIL || "contato@queijofazendasantoantonio.com.br"})`,
+    },
+    body: JSON.stringify({
+      from: { postal_code: origem },
+      to: { postal_code: soDigitos(cepDestino) },
+      services: SERVICOS_CORREIOS,
+      options: {
+        own_hand: false,
+        receipt: false,
+        insurance_value: Math.round(seguro * 100) / 100,
+        use_insurance_value: seguro >= 24.5, // mínimo de valor declarado dos Correios
+      },
+      products: produtos.map((p) => ({
+        quantity: p.quantity,
+        weight: minimo(p.weight, 0.3),
+        height: minimo(p.height, 4),
+        width: minimo(p.width, 16),
+        length: minimo(p.length, 24),
+      })),
+    }),
+  });
+
+  const dados = await res.json().catch(() => null);
+  if (!res.ok || !Array.isArray(dados)) {
+    throw new Error(dados?.message || `SuperFrete respondeu ${res.status}.`);
+  }
+
+  return dados
+    .filter((o) => !o.has_error && o.price && /correios/i.test(o.company?.name ?? "Correios"))
+    .map((o) => ({
+      servico: `Correios ${o.name}`.trim(),
+      preco: Number(o.price),
+      prazoDias: o.delivery_time,
+      origem: "superfrete",
+    }))
+    .sort((a, b) => a.preco - b.preco);
+}
