@@ -58,15 +58,23 @@ export async function cotarFrete(cep, itens) {
     .in("id", itens.map((i) => i.id));
   if (error || !produtos) throw new Error("Não foi possível carregar os produtos do carrinho.");
 
+  // Motivo de cada fonte que não respondeu; só vai ao navegador se nenhuma
+  // fonte der preço (ajuda a achar configuração errada). Nunca inclui segredos.
+  const diagnostico = [];
+
   // 1. SuperFrete (só precisa do token SUPERFRETE_TOKEN)
   if (superfreteAtivo()) {
     try {
       const opcoes = await cotarCorreiosNaSuperFrete({ cepDestino: cep, produtos: montarVolumes(itens, produtos) });
       if (opcoes.length > 0) return { opcoes };
       console.warn("SuperFrete sem opções dos Correios para o CEP; tentando as demais fontes.");
+      diagnostico.push("SuperFrete: sem opções dos Correios para esse CEP/peso.");
     } catch (e) {
       console.error("SuperFrete indisponível, tentando as demais fontes:", e.message);
+      diagnostico.push(`SuperFrete: ${e.message}`);
     }
+  } else {
+    diagnostico.push("SuperFrete: SUPERFRETE_TOKEN não está definido neste ambiente.");
   }
 
   // 2. Melhor Envio (se estiver conectado)
@@ -74,13 +82,20 @@ export async function cotarFrete(cep, itens) {
     const opcoes = await cotarCorreiosNoMelhorEnvio(cep, itens, produtos);
     if (opcoes.length > 0) return { opcoes };
     console.warn("Melhor Envio sem opções dos Correios para o CEP; usando a tabela.");
+    diagnostico.push("Melhor Envio: sem opções dos Correios.");
   } catch (e) {
     console.error("Melhor Envio indisponível, usando a tabela dos Correios:", e.message);
+    diagnostico.push(`Melhor Envio: ${e.message}`);
   }
 
   // 3. Tabela do admin
 
-  return cotarPelaTabela(supabase, cep, itens, produtos);
+  const daTabela = await cotarPelaTabela(supabase, cep, itens, produtos);
+  if (daTabela.opcoes.length === 0) {
+    diagnostico.push("Tabela do admin: nenhuma regra ativa cobre esse estado e peso.");
+    return { ...daTabela, diagnostico };
+  }
+  return daTabela;
 }
 
 async function cotarPelaTabela(supabase, cep, itens, produtos) {
