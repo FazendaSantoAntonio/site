@@ -83,6 +83,9 @@ export default function Entrar() {
             {loading ? "Entrando..." : "Entrar"}
             <FontAwesomeIcon icon={faRightToBracket} />
           </button>
+          <Link href="/recuperar-senha" className="text-center text-xs font-semibold text-terracotta underline">
+            Esqueci minha senha
+          </Link>
         </form>
 
         <p className="mt-6 text-center text-sm text-primary/70">

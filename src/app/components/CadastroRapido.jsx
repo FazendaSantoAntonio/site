@@ -184,7 +184,7 @@ export default function CadastroRapido() {
             <FontAwesomeIcon icon={faRightToBracket} />
             {loading ? "Entrando..." : "Entrar e continuar"}
           </button>
-          <Link href="/entrar" className="text-center text-xs font-semibold text-terracotta underline">
+          <Link href="/recuperar-senha" className="text-center text-xs font-semibold text-terracotta underline">
             Esqueci minha senha
           </Link>
         </form>
