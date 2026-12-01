@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../../config/supabase";
+import RequisitosSenha from "../components/RequisitosSenha";
+import { MENSAGEM_SENHA, senhaValida } from "../../lib/senha";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCircleCheck, faLinkSlash } from "@fortawesome/free-solid-svg-icons";
 
@@ -37,7 +39,7 @@ export default function NovaSenha() {
   const salvar = async (e) => {
     e.preventDefault();
     setErro("");
-    if (senha.length < 6) return setErro("A senha precisa ter pelo menos 6 caracteres.");
+    if (!senhaValida(senha)) return setErro(MENSAGEM_SENHA);
     if (senha !== confirma) return setErro("As senhas não são iguais.");
 
     setLoading(true);
@@ -76,11 +78,12 @@ export default function NovaSenha() {
         {estado === "pronto" && (
           <>
             <h1 className="text-center font-display text-2xl text-primary">Criar nova senha</h1>
-            <p className="mt-2 text-center text-sm text-primary/70">Escolha uma senha com pelo menos 6 caracteres.</p>
+            <p className="mt-2 text-center text-sm text-primary/70">Escolha uma senha forte para proteger sua conta.</p>
             <form onSubmit={salvar} className="mt-8 flex flex-col gap-4">
               <div>
                 <label htmlFor="n-senha" className="text-sm font-medium text-primary">Nova senha</label>
                 <input id="n-senha" type="password" autoComplete="new-password" required value={senha} onChange={(e) => setSenha(e.target.value)} className={campo} />
+                <RequisitosSenha senha={senha} />
               </div>
               <div>
                 <label htmlFor="n-confirma" className="text-sm font-medium text-primary">Repita a nova senha</label>

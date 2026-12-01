@@ -3,6 +3,8 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { supabase } from "../../../config/supabase";
 import Turnstile, { turnstileAtivo } from "./Turnstile";
+import RequisitosSenha from "./RequisitosSenha";
+import { MENSAGEM_SENHA, senhaValida } from "../../lib/senha";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faUserPlus, faRightToBracket, faEnvelopeCircleCheck } from "@fortawesome/free-solid-svg-icons";
 
@@ -46,7 +48,7 @@ export default function CadastroRapido() {
     if (form.nome.trim().length < 3) return setErro("Informe seu nome completo.");
     if (form.telefone.replace(/\D/g, "").length < 10) return setErro("Informe um WhatsApp com DDD.");
     if (!/^\S+@\S+\.\S+$/.test(form.email)) return setErro("Informe um e-mail válido.");
-    if (form.senha.length < 6) return setErro("A senha precisa ter pelo menos 6 caracteres.");
+    if (!senhaValida(form.senha)) return setErro(MENSAGEM_SENHA);
 
     if (turnstileAtivo && !captcha) return setErro("Confirme que você não é um robô.");
 
@@ -152,7 +154,8 @@ export default function CadastroRapido() {
             </div>
             <div className="md:col-span-2">
               <label htmlFor="c-senha" className="text-sm font-medium text-primary">Crie uma senha</label>
-              <input id="c-senha" name="senha" type="password" autoComplete="new-password" value={form.senha} onChange={handleChange} placeholder="Mínimo de 6 caracteres" className={campo} />
+              <input id="c-senha" name="senha" type="password" autoComplete="new-password" value={form.senha} onChange={handleChange} aria-describedby="c-senha-req" className={campo} />
+              <div id="c-senha-req"><RequisitosSenha senha={form.senha} /></div>
             </div>
 
             <div className="md:col-span-2"><Turnstile ref={captchaRef} onToken={setCaptcha} /></div>

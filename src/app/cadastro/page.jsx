@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../../config/supabase";
 import Turnstile, { turnstileAtivo } from "../components/Turnstile";
+import RequisitosSenha from "../components/RequisitosSenha";
+import { MENSAGEM_SENHA, senhaValida } from "../../lib/senha";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faUserPlus, faEnvelopeCircleCheck } from "@fortawesome/free-solid-svg-icons";
 
@@ -22,8 +24,8 @@ export default function Cadastro() {
     e.preventDefault();
     setError("");
 
-    if (form.password.length < 6) {
-      setError("A senha precisa ter pelo menos 6 caracteres.");
+    if (!senhaValida(form.password)) {
+      setError(MENSAGEM_SENHA);
       return;
     }
 
@@ -128,6 +130,7 @@ export default function Cadastro() {
               onChange={handleChange}
               className="mt-1 w-full rounded-lg border border-cardBorder bg-cream px-4 py-2.5 text-primary outline-none focus:border-gold"
             />
+            <RequisitosSenha senha={form.password} />
           </div>
 
           <Turnstile ref={captchaRef} onToken={setCaptcha} />
