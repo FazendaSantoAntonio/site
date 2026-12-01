@@ -14,7 +14,7 @@ create table profiles (
   full_name text,
   phone text,
   cpf text,
-  contact_email text,  -- compra como convidado: o login anônimo não tem e-mail
+  email text,
   role text not null default 'customer' check (role in ('customer', 'admin')),
   created_at timestamptz not null default now()
 );
@@ -71,8 +71,8 @@ security definer
 set search_path = public
 as $$
 begin
-  insert into public.profiles (id, full_name, phone)
-  values (new.id, new.raw_user_meta_data->>'full_name', new.raw_user_meta_data->>'phone');
+  insert into public.profiles (id, full_name, phone, email)
+  values (new.id, new.raw_user_meta_data->>'full_name', new.raw_user_meta_data->>'phone', new.email);
   return new;
 end;
 $$;
@@ -140,15 +140,19 @@ create policy "Admin vê todos os endereços"
   on addresses for select using (is_admin());
 
 -- ============================================================
--- FRETE — tabela fixa, usada como reserva quando os Correios falham
+-- FRETE — tabela dos Correios cadastrada pela loja (sem contrato não há
+-- consulta automática). Cada linha = serviço + estados + faixa de peso.
+-- A loja posta manualmente; o site só simula e cobra o valor.
 -- ============================================================
 create table freight_rules (
   id uuid primary key default gen_random_uuid(),
-  regiao text not null,
-  estados text[] not null default '{}',  -- UFs cobertas; vazio = regra padrão
+  servico text not null default 'Correios PAC',  -- ex: "Correios PAC", "Correios SEDEX"
+  regiao text not null,                          -- rótulo livre: "Minas Gerais", "Sudeste"...
+  estados text[] not null default '{}',          -- UFs cobertas; vazio = regra padrão
+  peso_ate_kg numeric(6, 2) not null default 30, -- a regra vale para pedidos até este peso
   preco numeric(10, 2) not null,
   prazo_dias int not null default 7,
-  ordem int not null default 0,          -- menor = testada primeiro
+  ordem int not null default 0,
   ativo boolean not null default true,
   created_at timestamptz not null default now()
 );
@@ -160,11 +164,6 @@ create policy "Frete é público para leitura"
 
 create policy "Admin gerencia o frete"
   on freight_rules for all using (is_admin()) with check (is_admin());
-
-insert into freight_rules (regiao, estados, preco, prazo_dias, ordem) values
-  ('Minas Gerais', array['MG'], 25.00, 5, 1),
-  ('Sudeste (SP, RJ, ES)', array['SP', 'RJ', 'ES'], 35.00, 7, 2),
-  ('Demais estados', array[]::text[], 55.00, 12, 3);
 
 -- ============================================================
 -- CUPONS

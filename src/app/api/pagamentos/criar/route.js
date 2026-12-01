@@ -45,7 +45,7 @@ export async function POST(request) {
 
     const { data: order } = await supabase
       .from("orders")
-      .select("*, profiles(full_name, phone, cpf, contact_email)")
+      .select("*, profiles(full_name, phone, cpf)")
       .eq("id", orderId)
       .eq("profile_id", user.id)
       .maybeSingle();
@@ -55,7 +55,7 @@ export async function POST(request) {
       return Response.json({ error: "Este pedido não aceita novo pagamento." }, { status: 400 });
     }
 
-    const emailComprador = user.email || order.profiles?.contact_email;
+    const emailComprador = user.email;
     if (!emailComprador) {
       return Response.json({ error: "E-mail do comprador não informado." }, { status: 400 });
     }

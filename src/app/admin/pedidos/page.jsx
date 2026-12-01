@@ -11,7 +11,7 @@ export default function AdminPedidos() {
   const loadPedidos = async () => {
     const { data } = await supabase
       .from("orders")
-      .select("*, order_items(*), profiles(full_name, phone, contact_email, cpf), addresses(*)")
+      .select("*, order_items(*), profiles(full_name, phone, email, cpf), addresses(*)")
       .order("created_at", { ascending: false });
     setPedidos(data ?? []);
     setLoading(false);
@@ -46,8 +46,8 @@ export default function AdminPedidos() {
                   <p className="font-medium text-primary">
                     {pedido.profiles?.full_name ?? "Cliente"} &middot;{" "}
                     <span className="text-primary/70">{pedido.profiles?.phone}</span>
-                    {pedido.profiles?.contact_email && (
-                      <span className="text-primary/70"> &middot; {pedido.profiles.contact_email}</span>
+                    {pedido.profiles?.email && (
+                      <span className="text-primary/70"> &middot; {pedido.profiles.email}</span>
                     )}
                   </p>
                   <p className="text-xs text-primary/70">
@@ -90,7 +90,7 @@ export default function AdminPedidos() {
               </ul>
 
               <div className="mt-3 flex justify-between border-t border-cardBorder pt-3 text-sm text-primary/70">
-                <span>Frete: {Number(pedido.frete).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>
+                <span>Frete{pedido.frete_servico ? ` (${pedido.frete_servico})` : ""}: {Number(pedido.frete).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>
                 {pedido.desconto > 0 && (
                   <span>Desconto: -{Number(pedido.desconto).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>
                 )}

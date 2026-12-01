@@ -1,58 +1,68 @@
-// Cotação de frete no servidor (Correios, com tabela fixa como reserva).
+// Cotação de frete no servidor, a partir da tabela dos Correios cadastrada no
+// admin (serviço × estado × faixa de peso). Sem contrato, os Correios não
+// oferecem consulta automática: o valor é uma simulação com base na tabela, e
+// a postagem é feita manualmente pela loja.
+//
 // Usada tanto pela rota de cotação quanto pela criação do pedido, para o
 // preço do frete NUNCA vir do navegador.
-import { calcularFreteCorreios } from "./correios";
 import { supabaseAdmin } from "./servidor";
+import { ufDoCep } from "./cep";
 
 export const FRETE_GRATIS_A_PARTIR_DE = 1000;
-
-async function freteReserva(supabase, cepDestino) {
-  const cepLimpo = cepDestino.replace(/\D/g, "");
-  const viacep = await fetch(`https://viacep.com.br/ws/${cepLimpo}/json/`).then((r) => r.json()).catch(() => null);
-  const uf = viacep?.uf;
-
-  const { data: regras } = await supabase.from("freight_rules").select("*").eq("ativo", true).order("ordem", { ascending: true });
-  const match =
-    regras?.find((r) => r.estados?.includes(uf)) ??
-    regras?.find((r) => !r.estados || r.estados.length === 0);
-
-  if (!match) return [];
-  return [{ servico: match.regiao, preco: Number(match.preco), prazoDias: match.prazo_dias, origem: "tabela" }];
-}
+const AVISO = "Valor estimado pela tabela dos Correios para o seu estado e o peso do pedido.";
 
 /**
- * itens: [{ id, quantidade }]. Devolve { opcoes, aviso? }.
- * Lança Error se algum produto não existir/estiver inativo.
+ * itens: [{ id, quantidade }]. Devolve { opcoes, aviso? }, com uma opção por
+ * serviço (a de menor faixa de peso que comporta o pedido).
+ * Lança Error se os produtos não puderem ser carregados.
  */
 export async function cotarFrete(cep, itens) {
   const supabase = supabaseAdmin();
 
-  const ids = itens.map((i) => i.id);
   const { data: produtos, error } = await supabase
     .from("produtos")
-    .select("id, peso_kg, altura_cm, largura_cm, comprimento_cm, valor")
-    .in("id", ids);
-
+    .select("id, peso_kg")
+    .in("id", itens.map((i) => i.id));
   if (error || !produtos) throw new Error("Não foi possível carregar os produtos do carrinho.");
 
-  const produtosCotacao = itens.map((item) => {
+  const pesoTotal = itens.reduce((soma, item) => {
     const produto = produtos.find((p) => p.id === item.id);
-    return {
-      peso_kg: produto?.peso_kg ?? 0.5,
-      altura_cm: produto?.altura_cm ?? 10,
-      largura_cm: produto?.largura_cm ?? 15,
-      comprimento_cm: produto?.comprimento_cm ?? 15,
-      quantidade: item.quantidade,
-    };
-  });
+    return soma + Number(produto?.peso_kg ?? 0.5) * item.quantidade;
+  }, 0);
 
-  try {
-    const opcoes = await calcularFreteCorreios({ cepDestino: cep, produtos: produtosCotacao });
-    if (opcoes.length > 0) return { opcoes };
-    throw new Error("Nenhuma opção de frete disponível para esse CEP.");
-  } catch (e) {
-    console.error("Frete via Correios falhou, usando tabela fixa:", e.message);
-    const opcoesReserva = await freteReserva(supabase, cep);
-    return { opcoes: opcoesReserva, aviso: "Frete estimado (cálculo automático indisponível)." };
+  const uf = ufDoCep(cep);
+  if (!uf) return { opcoes: [] };
+
+  const { data: regras, error: regrasError } = await supabase
+    .from("freight_rules")
+    .select("*")
+    .eq("ativo", true);
+  if (regrasError) throw new Error("Não foi possível consultar a tabela de frete.");
+
+  const porServico = new Map();
+  for (const regra of regras ?? []) {
+    if (Number(regra.peso_ate_kg) < pesoTotal) continue;
+    const doEstado = regra.estados?.includes(uf);
+    const padrao = !regra.estados || regra.estados.length === 0;
+    if (!doEstado && !padrao) continue;
+
+    const atual = porServico.get(regra.servico);
+    // regra do estado vence a padrão; dentro do mesmo tipo, vence a menor faixa de peso
+    const melhor =
+      !atual ||
+      (doEstado && !atual.doEstado) ||
+      (doEstado === atual.doEstado && Number(regra.peso_ate_kg) < Number(atual.regra.peso_ate_kg));
+    if (melhor) porServico.set(regra.servico, { regra, doEstado });
   }
+
+  const opcoes = [...porServico.values()]
+    .map(({ regra }) => ({
+      servico: regra.servico,
+      preco: Number(regra.preco),
+      prazoDias: regra.prazo_dias,
+      origem: "tabela",
+    }))
+    .sort((a, b) => a.preco - b.preco);
+
+  return opcoes.length > 0 ? { opcoes, aviso: AVISO } : { opcoes: [] };
 }

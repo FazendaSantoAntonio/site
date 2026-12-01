@@ -7,7 +7,7 @@ import { useCart } from "../context/CartContext";
 import { supabase } from "../../../config/supabase";
 import AddressForm from "../components/AddressForm";
 import PagamentoStep from "../components/PagamentoStep";
-import IdentificacaoCompra from "../components/IdentificacaoCompra";
+import CadastroRapido from "../components/CadastroRapido";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faTrashAlt, faMinus, faPlus, faTruckFast, faTag, faCartShopping, faPlus as faPlusIcon, faStore,
@@ -131,7 +131,7 @@ export default function Carrinho() {
     setErro("");
 
     if (!user) {
-      setErro("Preencha seus dados acima para continuar.");
+      setErro("Crie sua conta ou entre para finalizar a compra.");
       document.getElementById("identificacao")?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
@@ -230,14 +230,7 @@ export default function Carrinho() {
             ))}
           </div>
 
-          {!user && !authLoading && <IdentificacaoCompra />}
-
-          {user?.is_anonymous && (
-            <p className="mt-6 rounded-xl bg-white px-4 py-3 text-sm text-primary/70">
-              Comprando como <strong className="text-primary">{profile?.full_name ?? "convidado"}</strong>.{" "}
-              Guarde o número do pedido: avisamos o andamento pelo WhatsApp.
-            </p>
-          )}
+          {!user && !authLoading && <CadastroRapido />}
 
           <div className="mt-8">
             <h2 className="flex items-center gap-2 font-display text-lg text-primary">
@@ -279,8 +272,8 @@ export default function Carrinho() {
               </p>
             ) : !user ? (
               <p className="mt-3 text-sm text-primary/70">
-                Digite seu CEP para estimar o frete. Para escolher o endereço de entrega,
-                preencha seus dados acima.
+                Digite seu CEP para estimar o frete. Para informar o endereço de entrega,
+                crie sua conta ou entre acima.
               </p>
             ) : addresses.length > 0 && !showAddressForm ? (
               <div className="mt-3 flex flex-col gap-2">
