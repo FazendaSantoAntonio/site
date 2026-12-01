@@ -5,19 +5,29 @@ import NavBar from './components/NavBar'
 import '../app/styles/globals.css'
 import '@fortawesome/fontawesome-svg-core/styles.css'
 import { config } from '@fortawesome/fontawesome-svg-core'
-import { Fraunces, Inter } from 'next/font/google'
+import localFont from 'next/font/local'
 import { AuthProvider } from './context/AuthContext'
 import { CartProvider } from './context/CartContext'
 
 config.autoAddCss = false
 
-const display = Fraunces({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  style: ['normal', 'italic'],
+// Fontes hospedadas no próprio projeto (src/app/fonts): o build não depende do
+// Google Fonts, que às vezes dá timeout na Vercel e derruba o deploy.
+const display = localFont({
+  src: [
+    { path: './fonts/fraunces-latin-wght-normal.woff2', style: 'normal' },
+    { path: './fonts/fraunces-latin-wght-italic.woff2', style: 'italic' },
+  ],
+  weight: '100 900',
+  display: 'swap',
   variable: '--font-display',
 })
-const sans = Inter({ subsets: ['latin'], variable: '--font-sans' })
+const sans = localFont({
+  src: './fonts/inter-latin-wght-normal.woff2',
+  weight: '100 900',
+  display: 'swap',
+  variable: '--font-sans',
+})
 
 export const metadata = {
   title: 'Queijo Fazenda Santo Antônio | Queijos Artesanais Premiados',
