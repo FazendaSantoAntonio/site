@@ -10,7 +10,7 @@ export async function GET(request) {
   const state = searchParams.get("state");
   const erroAutorizacao = searchParams.get("error");
 
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const stateEsperado = cookieStore.get("melhorenvio_state")?.value;
 
   const baseUrl = new URL("/admin/frete", request.url);
