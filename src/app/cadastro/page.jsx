@@ -1,8 +1,9 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../../config/supabase";
+import Turnstile, { turnstileAtivo } from "../components/Turnstile";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faUserPlus, faEnvelopeCircleCheck } from "@fortawesome/free-solid-svg-icons";
 
@@ -11,6 +12,8 @@ export default function Cadastro() {
   const [form, setForm] = useState({ nome: "", telefone: "", email: "", password: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [captcha, setCaptcha] = useState("");
+  const captchaRef = useRef(null);
   const [confirmationSent, setConfirmationSent] = useState(false);
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
@@ -24,15 +27,22 @@ export default function Cadastro() {
       return;
     }
 
+    if (turnstileAtivo && !captcha) {
+      setError("Confirme que você não é um robô.");
+      return;
+    }
+
     setLoading(true);
     const { data, error } = await supabase.auth.signUp({
       email: form.email,
       password: form.password,
       options: {
         data: { full_name: form.nome, phone: form.telefone },
+        captchaToken: captcha || undefined,
       },
     });
     setLoading(false);
+    captchaRef.current?.reset();
 
     if (error) {
       setError(
@@ -119,6 +129,8 @@ export default function Cadastro() {
               className="mt-1 w-full rounded-lg border border-cardBorder bg-cream px-4 py-2.5 text-primary outline-none focus:border-gold"
             />
           </div>
+
+          <Turnstile ref={captchaRef} onToken={setCaptcha} />
 
           {error && <p className="text-sm text-terracotta">{error}</p>}
 

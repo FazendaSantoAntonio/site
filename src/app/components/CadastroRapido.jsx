@@ -1,7 +1,8 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { supabase } from "../../../config/supabase";
+import Turnstile, { turnstileAtivo } from "./Turnstile";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faUserPlus, faRightToBracket, faEnvelopeCircleCheck } from "@fortawesome/free-solid-svg-icons";
 
@@ -24,6 +25,8 @@ export default function CadastroRapido() {
   const [erro, setErro] = useState("");
   const [loading, setLoading] = useState(false);
   const [confirmacao, setConfirmacao] = useState(false);
+  const [captcha, setCaptcha] = useState("");
+  const captchaRef = useRef(null);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -32,6 +35,7 @@ export default function CadastroRapido() {
 
   const trocarModo = (novo) => {
     setModo(novo);
+    setCaptcha("");
     setErro("");
   };
 
@@ -44,13 +48,16 @@ export default function CadastroRapido() {
     if (!/^\S+@\S+\.\S+$/.test(form.email)) return setErro("Informe um e-mail válido.");
     if (form.senha.length < 6) return setErro("A senha precisa ter pelo menos 6 caracteres.");
 
+    if (turnstileAtivo && !captcha) return setErro("Confirme que você não é um robô.");
+
     setLoading(true);
     const { data, error } = await supabase.auth.signUp({
       email: form.email.trim(),
       password: form.senha,
-      options: { data: { full_name: form.nome.trim(), phone: form.telefone } },
+      options: { data: { full_name: form.nome.trim(), phone: form.telefone }, captchaToken: captcha || undefined },
     });
     setLoading(false);
+    captchaRef.current?.reset();
 
     if (error) {
       setErro(
@@ -69,12 +76,15 @@ export default function CadastroRapido() {
   const entrar = async (e) => {
     e.preventDefault();
     setErro("");
+    if (turnstileAtivo && !captcha) return setErro("Confirme que você não é um robô.");
     setLoading(true);
     const { error } = await supabase.auth.signInWithPassword({
       email: form.email.trim(),
       password: form.senha,
+      options: { captchaToken: captcha || undefined },
     });
     setLoading(false);
+    captchaRef.current?.reset();
     if (error) {
       setErro(
         /not confirmed/i.test(error.message)
@@ -145,6 +155,8 @@ export default function CadastroRapido() {
               <input id="c-senha" name="senha" type="password" autoComplete="new-password" value={form.senha} onChange={handleChange} placeholder="Mínimo de 6 caracteres" className={campo} />
             </div>
 
+            <div className="md:col-span-2"><Turnstile ref={captchaRef} onToken={setCaptcha} /></div>
+
             {erro && <p className="text-sm text-terracotta md:col-span-2" role="alert">{erro}</p>}
 
             <button type="submit" disabled={loading} className="btn-primary justify-center disabled:opacity-60 md:col-span-2">
@@ -163,6 +175,8 @@ export default function CadastroRapido() {
             <label htmlFor="e-senha" className="text-sm font-medium text-primary">Senha</label>
             <input id="e-senha" name="senha" type="password" autoComplete="current-password" value={form.senha} onChange={handleChange} className={campo} />
           </div>
+
+          <Turnstile ref={captchaRef} onToken={setCaptcha} />
 
           {erro && <p className="text-sm text-terracotta" role="alert">{erro}</p>}
 
