@@ -323,9 +323,15 @@ export default function Carrinho() {
             {tipoEntrega === "entrega" && loadingFrete && <p className="mt-2 text-xs text-primary/70">Calculando frete...</p>}
 
             {tipoEntrega === "entrega" && !loadingFrete && opcoes.length > 0 && !freteGratisPorValor && (
-              <div className="mt-3 flex flex-col gap-2">
+              <div className="mt-5 flex flex-col gap-2" role="radiogroup" aria-label="Modalidade de envio">
+                <p className="font-display text-base text-primary">Escolha a modalidade de envio</p>
                 {opcoes.map((op) => (
-                  <label key={op.servico} className="card-surface flex items-center justify-between gap-3 p-3 text-sm">
+                  <label
+                    key={op.servico}
+                    className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl border p-3 text-sm transition ${
+                      selecionada?.servico === op.servico ? "border-gold bg-gold/10" : "border-cardBorder bg-white hover:border-gold"
+                    }`}
+                  >
                     <span className="flex items-center gap-3">
                       <input
                         type="radio"
