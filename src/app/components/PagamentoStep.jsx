@@ -13,8 +13,11 @@ import {
 
 // Sem chave configurada o Pix fica indisponível (nunca usamos uma chave padrão no código).
 const PIX_CHAVE = (process.env.NEXT_PUBLIC_PIX_CHAVE || "").trim();
-// Pagar.me só é oferecido quando a chave pública está configurada.
-const PAGARME_ATIVO = !!process.env.NEXT_PUBLIC_PAGARME_PUBLIC_KEY;
+// Pagar.me (Pix automático, cartão e boleto) só aparece quando a chave pública
+// existe E NEXT_PUBLIC_PAGARME_HABILITADO=true. Enquanto a Stone não libera a
+// conta, fica só o Pix manual, para o cliente não clicar numa opção que falha.
+const PAGARME_ATIVO =
+  !!process.env.NEXT_PUBLIC_PAGARME_PUBLIC_KEY && process.env.NEXT_PUBLIC_PAGARME_HABILITADO === "true";
 const PIX_NOME = "Queijo Fazenda Santo Antônio";
 const PIX_CIDADE = "Alagoa";
 
@@ -345,8 +348,8 @@ export default function PagamentoStep({ order, profileCpf }) {
           <OpcaoPagamento
             icon={faQrcode}
             titulo="Pix"
-            detalhe="QR Code e copia e cola · confirmação após o comprovante"
-            destaque={PIX_CHAVE ? "Disponível" : "Indisponível"}
+            detalhe="QR Code e copia e cola · confirmamos após o comprovante"
+            destaque={PIX_CHAVE ? "Recomendado" : "Indisponível"}
             onClick={gerarPixEstatico}
           />
         )}
