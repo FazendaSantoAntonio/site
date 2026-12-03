@@ -60,8 +60,7 @@ export const metadata = {
 }
 
 // Quem é o negócio, para o Google e para as IAs (schema.org)
-const dadosDoNegocio = {
-  '@context': 'https://schema.org',
+const fazenda = {
   '@type': ['Store', 'LocalBusiness'],
   '@id': `${SITE_URL}/#negocio`,
   name: NEGOCIO.nome,
@@ -84,7 +83,28 @@ const dadosDoNegocio = {
   sameAs: NEGOCIO.redes,
   award: PREMIOS,
   knowsAbout: ['queijo artesanal', 'queijo de leite cru', 'queijos de Minas Gerais', 'Terras Altas da Mantiqueira'],
+  location: { '@id': `${SITE_URL}/#loja-sao-lourenco` },
 }
+
+// Loja física em São Lourenço (compras e retirada de pedidos)
+const lojaSaoLourenco = {
+  '@type': 'Store',
+  '@id': `${SITE_URL}/#loja-sao-lourenco`,
+  name: `${NEGOCIO.nome} — Loja São Lourenço`,
+  url: SITE_URL,
+  image: `${SITE_URL}/og.jpg`,
+  telephone: NEGOCIO.telefone,
+  parentOrganization: { '@id': `${SITE_URL}/#negocio` },
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Rua Coronel José Justino, 824, Centro',
+    addressLocality: 'São Lourenço',
+    addressRegion: 'MG',
+    addressCountry: 'BR',
+  },
+}
+
+const dadosDoNegocio = { '@context': 'https://schema.org', '@graph': [fazenda, lojaSaoLourenco] }
 
 export default function RootLayout({ children }) {
   return (

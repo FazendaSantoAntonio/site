@@ -5,6 +5,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faLocationDot,
   faClock,
+  faStore,
   faPaperPlane,
 } from "@fortawesome/free-solid-svg-icons";
 import { faWhatsapp, faInstagram, faFacebook } from "@fortawesome/free-brands-svg-icons";
@@ -42,7 +43,17 @@ export default function FaleConosco() {
               </Link>
               <p className="mt-4 flex items-start gap-3 text-primary/80">
                 <FontAwesomeIcon icon={faLocationDot} className="mt-1 text-terracotta" />
-                Estrada Alagoa&ndash;Itamonte, KM 2, Bairro Prateado
+                <span>
+                  <strong className="block text-primary">Fazenda Santo Antônio (Alagoa/MG)</strong>
+                  Estrada Alagoa&ndash;Itamonte, KM 2, Bairro Prateado
+                </span>
+              </p>
+              <p className="mt-4 flex items-start gap-3 text-primary/80">
+                <FontAwesomeIcon icon={faStore} className="mt-1 text-terracotta" />
+                <span>
+                  <strong className="block text-primary">Loja em São Lourenço/MG</strong>
+                  Rua Coronel José Justino, 824, Centro
+                </span>
               </p>
               <p className="mt-4 flex items-start gap-3 text-primary/80">
                 <FontAwesomeIcon icon={faClock} className="mt-1 text-terracotta" />

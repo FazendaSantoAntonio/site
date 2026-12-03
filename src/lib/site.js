@@ -22,6 +22,24 @@ export const NEGOCIO = {
   ],
 };
 
+// Onde o cliente pode retirar o pedido (o carrinho, o servidor e o site usam esta lista)
+export const PONTOS_RETIRADA = [
+  {
+    id: "fazenda",
+    nome: "Fazenda Santo Antônio (Alagoa)",
+    rotulo: "Fazenda Santo Antônio, em Alagoa/MG",
+    endereco: "Estrada Alagoa–Itamonte, KM 2, Bairro Prateado, Alagoa/MG",
+  },
+  {
+    id: "sao-lourenco",
+    nome: "Loja de São Lourenço",
+    rotulo: "Loja de São Lourenço/MG",
+    endereco: "Rua Coronel José Justino, 824, Centro, São Lourenço/MG",
+  },
+];
+
+export const pontoRetirada = (id) => PONTOS_RETIRADA.find((p) => p.id === id) ?? null;
+
 // Premiações (a mesma lista da página Quem Somos)
 export const PREMIOS = [
   "Prêmio Queijo Brasil 2018 (São Paulo): 3 medalhas de ouro",

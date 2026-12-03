@@ -76,7 +76,7 @@ export default function AdminPedidos() {
                 </p>
               ) : (
                 <p className="mt-3 text-sm font-medium text-olive">
-                  Retirada no local (sem entrega)
+                  {pedido.frete_servico || "Retirada no local"} (sem entrega)
                 </p>
               )}
 

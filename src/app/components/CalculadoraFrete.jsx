@@ -117,7 +117,7 @@ export default function CalculadoraFrete({ produtoId, quantidade, subtotal, nome
 
       <p className="mt-4 flex items-start gap-2 text-xs text-primary/70">
         <FontAwesomeIcon icon={faStore} className="mt-0.5 text-olive" />
-        Prefere buscar? A retirada na fazenda, em Alagoa, não tem custo de frete.
+        Prefere buscar? A retirada na fazenda (Alagoa) ou na loja de São Lourenço não tem custo de frete.
       </p>
     </div>
   );

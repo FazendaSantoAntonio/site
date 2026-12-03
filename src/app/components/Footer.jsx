@@ -8,7 +8,7 @@ import {
   faInstagram,
   faWhatsapp,
 } from "@fortawesome/free-brands-svg-icons";
-import { faLocationDot } from "@fortawesome/free-solid-svg-icons";
+import { faLocationDot, faStore } from "@fortawesome/free-solid-svg-icons";
 
 export default function Footer() {
   const data = new Date();
@@ -53,7 +53,17 @@ export default function Footer() {
           <h2 className="eyebrow text-gold">Contato</h2>
           <p className="flex items-start gap-2 text-sm text-cream/80">
             <FontAwesomeIcon icon={faLocationDot} className="mt-1 text-gold" />
-            Estrada Alagoa&ndash;Itamonte, KM 2, Bairro Prateado
+            <span>
+              <strong className="block font-semibold text-cream">Fazenda (Alagoa/MG)</strong>
+              Estrada Alagoa&ndash;Itamonte, KM 2, Bairro Prateado
+            </span>
+          </p>
+          <p className="flex items-start gap-2 text-sm text-cream/80">
+            <FontAwesomeIcon icon={faStore} className="mt-1 text-gold" />
+            <span>
+              <strong className="block font-semibold text-cream">Loja (São Lourenço/MG)</strong>
+              Rua Coronel José Justino, 824, Centro
+            </span>
           </p>
           <Link
             href="https://wa.me/+553598647172"

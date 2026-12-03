@@ -5,7 +5,7 @@ import { NEGOCIO, SITE_URL, metaPagina } from "../../lib/site";
 export const metadata = metaPagina({
   titulo: "Perguntas frequentes sobre o queijo artesanal de Alagoa",
   descricao:
-    "Respostas diretas sobre o queijo da Fazenda Santo Antônio: leite cru, prêmios, como comprar, frete pelos Correios, retirada na fazenda, pagamento e como armazenar.",
+    "Respostas diretas sobre o queijo da Fazenda Santo Antônio: leite cru, prêmios, como comprar, frete pelos Correios, retirada em Alagoa e São Lourenço, pagamento e como armazenar.",
   caminho: "/perguntas-frequentes",
 });
 
@@ -35,8 +35,8 @@ const perguntas = [
     r: "Enviamos pelos Correios, com PAC e SEDEX. O valor e o prazo são calculados automaticamente pelo seu CEP, no carrinho. Pedidos a partir de R$ 1.000,00 têm frete grátis. Se a cotação não aparecer para o seu endereço, chame a gente no WhatsApp.",
   },
   {
-    p: "Posso retirar o pedido na fazenda?",
-    r: "Sim. A retirada na fazenda não tem frete. Escolha a opção de retirada ao finalizar o pedido e combine o horário pelo WhatsApp.",
+    p: "Posso retirar o pedido pessoalmente? Onde?",
+    r: "Sim, sem frete, em dois lugares: na Fazenda Santo Antônio (Estrada Alagoa–Itamonte, KM 2, Bairro Prateado, Alagoa/MG) ou na loja de São Lourenço/MG (Rua Coronel José Justino, 824, Centro). Escolha \"Retirar na loja\" e o local ao finalizar o pedido, e combine o horário pelo WhatsApp.",
   },
   {
     p: "Como funciona a venda por quilo?",

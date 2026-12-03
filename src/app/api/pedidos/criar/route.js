@@ -1,3 +1,4 @@
+import { pontoRetirada } from "../../../../lib/site";
 import { supabaseAdmin, usuarioDaRequisicao } from "../../../../lib/servidor";
 import { cotarFrete, FRETE_GRATIS_A_PARTIR_DE } from "../../../../lib/frete";
 import { formatarKg, passoKg, precoUnitario, vendidoPorKg } from "../../../../lib/preco";
@@ -19,7 +20,7 @@ export async function POST(request) {
   const user = await usuarioDaRequisicao(request);
   if (!user) return erro("Faça login para finalizar o pedido.", 401);
 
-  const { itens, tipoEntrega, addressId, freteServico, cupom } = await request.json().catch(() => ({}));
+  const { itens, tipoEntrega, addressId, freteServico, cupom, pontoRetirada: pontoId } = await request.json().catch(() => ({}));
 
   if (!Array.isArray(itens) || itens.length === 0) return erro("Carrinho vazio.");
   if (tipoEntrega !== "entrega" && tipoEntrega !== "retirada") return erro("Tipo de entrega inválido.");
@@ -81,6 +82,12 @@ export async function POST(request) {
   let frete = 0;
   let servico = RETIRADA_SERVICO;
   let enderecoId = null;
+
+  if (tipoEntrega === "retirada") {
+    const ponto = pontoRetirada(pontoId ?? "fazenda");
+    if (!ponto) return erro("Local de retirada inválido.");
+    servico = `Retirada: ${ponto.nome}`;
+  }
 
   if (tipoEntrega === "entrega") {
     if (!addressId) return erro("Selecione um endereço de entrega.");

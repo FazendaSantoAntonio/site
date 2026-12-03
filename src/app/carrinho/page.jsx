@@ -1,4 +1,5 @@
 "use client";
+import { PONTOS_RETIRADA } from "../../lib/site";
 import { rotuloQuantidade } from "../../lib/preco";
 import { useEffect, useState } from "react";
 import Image from "next/image";
@@ -74,6 +75,7 @@ export default function Carrinho() {
   const [cep, setCep] = useState("");
   const [buscandoCep, setBuscandoCep] = useState(false);
   const [tipoEntrega, setTipoEntrega] = useState("entrega");
+  const [pontoId, setPontoId] = useState(PONTOS_RETIRADA[0].id);
 
   const [addresses, setAddresses] = useState([]);
   const [selectedAddress, setSelectedAddress] = useState(null);
@@ -158,6 +160,7 @@ export default function Carrinho() {
       body: JSON.stringify({
         itens: items.map((i) => ({ id: i.id, quantidade: i.quantidade })),
         tipoEntrega,
+        pontoRetirada: tipoEntrega === "retirada" ? pontoId : null,
         addressId: tipoEntrega === "entrega" ? selectedAddress.id : null,
         freteServico: tipoEntrega === "entrega" ? selecionada?.servico ?? null : null,
         cupom: couponResult?.valid ? coupon.trim() : null,
@@ -270,10 +273,27 @@ export default function Carrinho() {
             </div>
 
             {tipoEntrega === "retirada" ? (
-              <p className="mt-3 text-sm text-primary/70">
-                Sem custo de frete. Retire seu pedido diretamente na Fazenda Santo Antônio,
-                em Alagoa/MG. Combinamos o horário pelo WhatsApp depois que o pagamento for confirmado.
-              </p>
+              <div className="mt-3 flex flex-col gap-2">
+                <p className="text-sm text-primary/70">
+                  Sem custo de frete. Escolha onde prefere retirar; combinamos o horário pelo
+                  WhatsApp depois que o pagamento for confirmado.
+                </p>
+                {PONTOS_RETIRADA.map((ponto) => (
+                  <label key={ponto.id} className="card-surface flex items-start gap-3 p-3 text-sm">
+                    <input
+                      type="radio"
+                      name="ponto-retirada"
+                      className="mt-1"
+                      checked={pontoId === ponto.id}
+                      onChange={() => setPontoId(ponto.id)}
+                    />
+                    <span>
+                      <strong className="block text-primary">{ponto.nome}</strong>
+                      <span className="text-primary/70">{ponto.endereco}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
             ) : !user ? (
               <p className="mt-3 text-sm text-primary/70">
                 Digite seu CEP para estimar o frete. Para informar o endereço de entrega,
@@ -367,7 +387,7 @@ export default function Carrinho() {
             <span>Frete {tipoEntrega === "entrega" && selecionada?.servico ? `(${selecionada.servico})` : ""}</span>
             <span>
               {tipoEntrega === "retirada"
-                ? "Retirada no local"
+                ? "Sem frete"
                 : freteGratisPorValor
                 ? "Grátis"
                 : loadingFrete
