@@ -36,7 +36,7 @@ const perguntas = [
   },
   {
     p: "Posso retirar o pedido pessoalmente? Onde?",
-    r: "Sim, sem frete, em dois lugares: na Fazenda Santo Antônio (Estrada Alagoa–Itamonte, KM 2, Bairro Prateado, Alagoa/MG) ou na loja de São Lourenço/MG (Rua Coronel José Justino, 824, Centro, segunda a sábado, das 9h às 18h). Escolha \"Retirar na loja\" e o local ao finalizar o pedido, e combine o horário pelo WhatsApp.",
+    r: "Sim, sem frete, em dois lugares: na Fazenda Santo Antônio (Estrada Alagoa–Itamonte, KM 2, Bairro Prateado, Alagoa/MG, todos os dias, das 8h às 18h) ou na loja de São Lourenço/MG (Rua Coronel José Justino, 824, Centro, segunda a sábado, das 9h às 18h). Escolha \"Retirar na loja\" e o local ao finalizar o pedido, e combine o horário pelo WhatsApp.",
   },
   {
     p: "Como funciona a venda por quilo?",

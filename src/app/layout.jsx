@@ -85,7 +85,7 @@ const fazenda = {
   knowsAbout: ['queijo artesanal', 'queijo de leite cru', 'queijos de Minas Gerais', 'Terras Altas da Mantiqueira'],
   openingHoursSpecification: {
     '@type': 'OpeningHoursSpecification',
-    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
     opens: '08:00',
     closes: '18:00',
   },

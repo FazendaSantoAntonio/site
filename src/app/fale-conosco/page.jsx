@@ -58,7 +58,7 @@ export default function FaleConosco() {
               </p>
               <p className="mt-4 flex items-start gap-3 text-primary/80">
                 <FontAwesomeIcon icon={faClock} className="mt-1 text-terracotta" />
-                Segunda a sexta, das 8h às 18h
+                Fazenda: todos os dias, das 8h às 18h
               </p>
             </div>
             <div className="card-surface flex items-center gap-5 p-6">
