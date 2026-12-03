@@ -8,6 +8,8 @@ import { config } from '@fortawesome/fontawesome-svg-core'
 import localFont from 'next/font/local'
 import { AuthProvider } from './context/AuthContext'
 import { CartProvider } from './context/CartContext'
+import JsonLd from './components/JsonLd'
+import { NEGOCIO, PREMIOS, SITE_URL } from '../lib/site'
 
 config.autoAddCss = false
 
@@ -30,17 +32,67 @@ const sans = localFont({
 })
 
 export const metadata = {
-  title: 'Queijo Fazenda Santo Antônio | Queijos Artesanais Premiados',
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: 'Queijo Artesanal de Minas | Fazenda Santo Antônio, Alagoa MG',
+    template: '%s | Queijo Fazenda Santo Antônio',
+  },
   description:
-    'Queijos artesanais premiados na França, produzidos na Fazenda Santo Antônio, em Alagoa (MG). Tradição de família, leite cru e sabor que conquistou o mundo.',
+    'Queijos artesanais de leite cru premiados na França e no Brasil, direto do produtor em Alagoa (MG), nas Terras Altas da Mantiqueira. Compre online e receba em todo o Brasil.',
+  applicationName: NEGOCIO.nome,
+  // canonical e og:url são definidos por página (herdar da raiz apontaria tudo para a home)
+  openGraph: {
+    type: 'website',
+    locale: 'pt_BR',
+    siteName: NEGOCIO.nome,
+    title: 'Queijo Artesanal de Minas | Fazenda Santo Antônio',
+    description:
+      'Queijos artesanais de leite cru premiados na França e no Brasil, direto do produtor em Alagoa (MG).',
+    images: [{ url: '/og.jpg', width: 1200, height: 630, alt: 'Queijos artesanais da Fazenda Santo Antônio' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Queijo Artesanal de Minas | Fazenda Santo Antônio',
+    description: 'Queijos artesanais de leite cru premiados na França e no Brasil, direto do produtor.',
+    images: ['/og.jpg'],
+  },
+  robots: { index: true, follow: true },
+}
+
+// Quem é o negócio, para o Google e para as IAs (schema.org)
+const dadosDoNegocio = {
+  '@context': 'https://schema.org',
+  '@type': ['Store', 'LocalBusiness'],
+  '@id': `${SITE_URL}/#negocio`,
+  name: NEGOCIO.nome,
+  alternateName: NEGOCIO.nomeCurto,
+  description: NEGOCIO.descricao,
+  url: SITE_URL,
+  logo: `${SITE_URL}/logo.png`,
+  image: `${SITE_URL}/og.jpg`,
+  telephone: NEGOCIO.telefone,
+  priceRange: '$$',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: NEGOCIO.endereco.rua,
+    addressLocality: NEGOCIO.endereco.cidade,
+    addressRegion: NEGOCIO.endereco.estado,
+    postalCode: NEGOCIO.endereco.cep,
+    addressCountry: NEGOCIO.endereco.pais,
+  },
+  areaServed: { '@type': 'Country', name: 'Brasil' },
+  sameAs: NEGOCIO.redes,
+  award: PREMIOS,
+  knowsAbout: ['queijo artesanal', 'queijo de leite cru', 'queijos de Minas Gerais', 'Terras Altas da Mantiqueira'],
 }
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="pt-br" style={{ colorScheme: 'light' }}>
+    <html lang="pt-BR" style={{ colorScheme: 'light' }}>
       <head>
         <meta name="color-scheme" content="light" />
         <meta name="theme-color" content="#2A1B14" />
+        <JsonLd dados={dadosDoNegocio} />
       </head>
       <body
         className={`${display.variable} ${sans.variable} min-h-screen bg-light font-sans text-primary`}

@@ -1,3 +1,13 @@
+import { metaPagina } from "../../lib/site";
+
+export const metadata = metaPagina({
+  titulo: "Quem somos: a história do queijo de Alagoa premiado na França",
+  descricao:
+    "Conheça a história do produtor Marcos e da Fazenda Santo Antônio, em Alagoa (MG): mais de 30 anos fazendo queijo artesanal e medalhas em concursos no Brasil e na França.",
+  caminho: "/quem-somos",
+  imagem: "/rota8.jpg",
+});
+
 import Image from "next/image";
 import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";

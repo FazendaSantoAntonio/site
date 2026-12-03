@@ -1,3 +1,11 @@
+import { metaPagina } from "../../lib/site";
+
+export const metadata = metaPagina({
+  titulo: "Política de Privacidade",
+  descricao: "Como a Fazenda Santo Antônio coleta, usa e protege os dados pessoais dos clientes da loja.",
+  caminho: "/politica-de-privacidade",
+});
+
 export default function PoliticaDePrivacidade() {
   return (
     <div className="flex flex-col py-16 px-5 md:p-16 text-primary bg-light max-w-3xl mx-auto">

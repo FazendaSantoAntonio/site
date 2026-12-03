@@ -1,9 +1,19 @@
 import BlogPost from "../../components/BlogPost";
+import { metaPagina } from "../../../lib/site";
+
+export const metadata = metaPagina({
+  titulo: "Harmonização: bebidas que combinam com queijos",
+  descricao: "Descubra quais bebidas combinam com cada tipo de queijo e como realçar sabores, texturas e aromas na sua mesa.",
+  caminho: "/blog/harmonizacao",
+  tipo: "article",
+});
 
 export default function Harmonizacao() {
   return (
     <BlogPost
       title="Descubra as harmonizações perfeitas: bebidas que combinam com queijos"
+      caminho="/blog/harmonizacao"
+      resumo="Descubra quais bebidas combinam com cada tipo de queijo e como realçar sabores, texturas e aromas na sua mesa."
       image="/blog1.jpg"
     >
       <p>

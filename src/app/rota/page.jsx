@@ -1,3 +1,13 @@
+import { metaPagina } from "../../lib/site";
+
+export const metadata = metaPagina({
+  titulo: "Rota do Queijo e do Azeite em Alagoa (MG)",
+  descricao:
+    "Passeio por Alagoa, nas Terras Altas da Mantiqueira: plantio de oliveiras, almoço mineiro, cachoeira e visita à produção de queijos premiados. R$ 200,00 por pessoa.",
+  caminho: "/rota",
+  imagem: "/rota5.jpg",
+});
+
 import Image from "next/image";
 import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";

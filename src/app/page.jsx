@@ -9,6 +9,7 @@ import Reveal from "./components/Reveal";
 export default function Home() {
   return (
     <div>
+      <h1 className="sr-only">Queijo artesanal de Minas, premiado na França: Fazenda Santo Antônio, Alagoa (MG)</h1>
       <CarrosselDetalhes />
       <Reveal><SeloPremios /></Reveal>
       <Reveal><Produtos /></Reveal>

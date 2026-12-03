@@ -8,6 +8,7 @@ import { faAward, faCartPlus, faCheck, faMagnifyingGlass, faXmark } from "@forta
 import { CATEGORIAS } from "../../lib/categorias";
 import { useCart } from "../context/CartContext";
 import { vendidoPorKg } from "../../lib/preco";
+import { urlProduto } from "../../lib/site";
 
 const isPremiado = (text = "") => /pr[eê]mio|premiad/i.test(text);
 
@@ -28,7 +29,7 @@ const Card = ({ produto }) => {
 
   return (
     <div className="card-surface group flex flex-col overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-card">
-      <Link href={`/detalhes?id=${id}`} className="relative block aspect-square overflow-hidden bg-cream">
+      <Link href={urlProduto(produto)} className="relative block aspect-square overflow-hidden bg-cream">
         <Image
           src={imagens[0]}
           alt={titulo}
@@ -44,7 +45,7 @@ const Card = ({ produto }) => {
         )}
       </Link>
       <div className="flex flex-1 flex-col p-5">
-        <Link href={`/detalhes?id=${id}`}>
+        <Link href={urlProduto(produto)}>
           <h3 className="font-display text-lg text-primary transition-colors duration-300 hover:text-terracotta">
             {titulo}
           </h3>

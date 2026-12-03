@@ -28,8 +28,16 @@ const csp = [
 securityHeaders.push({ key: "Content-Security-Policy-Report-Only", value: csp });
 
 const nextConfig = {
+  // o blog antigo usava /Blog/... (maiúsculo): redireciona para a URL minúscula
+  async redirects() {
+    return [{ source: "/Blog/:path*", destination: "/blog/:path*", permanent: true }];
+  },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    // páginas privadas ou sem valor para busca: não indexar
+    const semIndice = ["/admin/:path*", "/carrinho", "/conta", "/entrar", "/cadastro", "/recuperar-senha", "/nova-senha", "/detalhes"].map(
+      (source) => ({ source, headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] })
+    );
+    return [{ source: "/:path*", headers: securityHeaders }, ...semIndice];
   },
   images: {
     // Desliga a otimização de imagens da Vercel (o plano free limita as

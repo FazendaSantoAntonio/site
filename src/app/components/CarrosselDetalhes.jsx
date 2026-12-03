@@ -68,7 +68,7 @@ export default function CarrosselDetalhes() {
                 <div className="hero-panel hero-rise max-w-2xl rounded-2xl p-6 shadow-card md:p-10">
                   <span className="eyebrow mb-3 block" style={{ color: "#E2C285" }}>{slide.eyebrow}</span>
                   {(() => {
-                    const Titulo = index === 0 ? "h1" : "h2";
+                    const Titulo = "h2";
                     return (
                       <Titulo className="font-display text-3xl italic leading-tight text-cream md:text-5xl">
                         {slide.title}

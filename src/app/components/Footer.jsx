@@ -35,6 +35,9 @@ export default function Footer() {
           <Link href="/quem-somos" className="text-sm text-cream/80 transition-colors duration-300 hover:text-gold">
             Quem Somos
           </Link>
+          <Link href="/perguntas-frequentes" className="text-sm text-cream/80 transition-colors duration-300 hover:text-gold">
+            Perguntas Frequentes
+          </Link>
           <Link href="/fale-conosco" className="text-sm text-cream/80 transition-colors duration-300 hover:text-gold">
             Fale Conosco
           </Link>

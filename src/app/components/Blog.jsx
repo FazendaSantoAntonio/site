@@ -9,19 +9,19 @@ export const ArtigosdoBlog = [
     id: 3,
     src: "/blog3.jpg",
     title: "Segredos para armazenar queijos e manter o sabor intacto",
-    href: "/Blog/armazenar",
+    href: "/blog/armazenar",
   },
   {
     id: 2,
     src: "/blog2.jpg",
     title: "Deliciosas combinações com queijo para explorar novos sabores",
-    href: "/Blog/combinacoes",
+    href: "/blog/combinacoes",
   },
   {
     id: 1,
     src: "/blog1.jpg",
     title: "Descubra as harmonizações perfeitas entre bebidas e queijos",
-    href: "/Blog/harmonizacao",
+    href: "/blog/harmonizacao",
   },
 ];
 

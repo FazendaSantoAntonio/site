@@ -1,3 +1,11 @@
+import { metaPagina } from "../../lib/site";
+
+export const metadata = metaPagina({
+  titulo: "Política de Troca e Devolução",
+  descricao: "Regras de troca, devolução e reembolso de pedidos da loja do Queijo Fazenda Santo Antônio.",
+  caminho: "/politica-de-troca-e-devolucao",
+});
+
 export default function PoliticaDeTrocaDevolucao() {
   return (
     <div className="flex flex-col py-16 px-5 md:p-16 text-primary bg-light max-w-3xl mx-auto">

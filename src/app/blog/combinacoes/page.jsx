@@ -1,9 +1,19 @@
 import BlogPost from "../../components/BlogPost";
+import { metaPagina } from "../../../lib/site";
+
+export const metadata = metaPagina({
+  titulo: "Combinações com queijo: ideias para novos sabores",
+  descricao: "Sugestões de combinações com queijo para elevar a experiência gastronômica, direto de quem produz queijo artesanal em Minas Gerais.",
+  caminho: "/blog/combinacoes",
+  tipo: "article",
+});
 
 export default function Combinacoes() {
   return (
     <BlogPost
       title="Deliciosas combinações com queijo: explore novos sabores e sensações"
+      caminho="/blog/combinacoes"
+      resumo="Sugestões de combinações com queijo para elevar a experiência gastronômica, direto de quem produz queijo artesanal em Minas Gerais."
       image="/blog2.jpg"
     >
       <p>

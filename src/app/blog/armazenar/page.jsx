@@ -1,9 +1,19 @@
 import BlogPost from "../../components/BlogPost";
+import { metaPagina } from "../../../lib/site";
+
+export const metadata = metaPagina({
+  titulo: "Como armazenar queijos: dicas para manter sabor e textura",
+  descricao: "Aprenda a embrulhar, em que temperatura guardar e como conservar queijos artesanais por mais tempo sem perder sabor e textura.",
+  caminho: "/blog/armazenar",
+  tipo: "article",
+});
 
 export default function Armazenar() {
   return (
     <BlogPost
       title="Segredos para armazenar queijos: mantenha o sabor e a textura intactos"
+      caminho="/blog/armazenar"
+      resumo="Aprenda a embrulhar, em que temperatura guardar e como conservar queijos artesanais por mais tempo sem perder sabor e textura."
       image="/blog3.jpg"
     >
       <p>
