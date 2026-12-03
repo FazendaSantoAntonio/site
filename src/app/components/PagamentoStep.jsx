@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { gerarPixCopiaECola } from "../../lib/pix";
+import { evento } from "../../lib/analytics";
 import Link from "next/link";
 import { supabase } from "../../../config/supabase";
 import CardPaymentForm from "./CardPaymentForm";
@@ -172,6 +173,13 @@ export default function PagamentoStep({ order, profileCpf }) {
     setStatusPagamento(null);
     setErro("");
   };
+
+  // compra confirmada (pago): o GA4 ignora repetições do mesmo transaction_id
+  useEffect(() => {
+    if (statusAtual === "pago") {
+      evento("purchase", { transaction_id: order.id, currency: "BRL", value: Number(order.total) });
+    }
+  }, [statusAtual, order.id, order.total]);
 
   if (statusAtual === "pago") {
     return (

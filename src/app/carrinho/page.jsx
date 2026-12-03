@@ -1,6 +1,7 @@
 "use client";
 import { PONTOS_RETIRADA } from "../../lib/site";
 import { rotuloQuantidade } from "../../lib/preco";
+import { evento, itemGA } from "../../lib/analytics";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -151,6 +152,11 @@ export default function Carrinho() {
     }
 
     setFinalizando(true);
+    evento("begin_checkout", {
+      currency: "BRL",
+      value: subtotal,
+      items: items.map((i) => itemGA(i.id, i.titulo, i.preco, i.quantidade)),
+    });
 
     // O servidor recalcula preços, cupom, frete e total; aqui só dizemos o que foi escolhido.
     const { data: sessao } = await supabase.auth.getSession();
@@ -175,6 +181,7 @@ export default function Carrinho() {
     }
 
     const order = resultado.order;
+    evento("pedido_criado", { currency: "BRL", value: Number(order.total), transaction_id: order.id, metodo_entrega: tipoEntrega });
     setPedidoCriado(order);
     clearCart();
     setFinalizando(false);

@@ -1,6 +1,7 @@
 "use client";
 import { createContext, useContext, useEffect, useState } from "react";
 import { passoKg, precoUnitario, vendidoPorKg } from "../../lib/preco";
+import { evento, itemGA } from "../../lib/analytics";
 
 const CartContext = createContext(null);
 const STORAGE_KEY = "fazenda-cart";
@@ -30,6 +31,11 @@ export function CartProvider({ children }) {
   }, [items, loaded]);
 
   const addItem = (produto, quantidade = 1) => {
+    evento("add_to_cart", {
+      currency: "BRL",
+      value: precoUnitario(produto) * quantidade,
+      items: [itemGA(produto.id, produto.produto, precoUnitario(produto), quantidade)],
+    });
     setUltimoAdicionado({
       key: Date.now(),
       titulo: produto.produto,

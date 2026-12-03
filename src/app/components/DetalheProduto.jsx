@@ -1,12 +1,13 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faAward, faMinus, faPlus, faCartPlus, faCheck } from "@fortawesome/free-solid-svg-icons";
 import { useCart } from "../context/CartContext";
 import CalculadoraFrete from "./CalculadoraFrete";
 import { rotuloCategoria } from "../../lib/categorias";
+import { evento, itemGA } from "../../lib/analytics";
 import { formatarKg, passoKg, precoUnitario, rotuloQuantidade, vendidoPorKg } from "../../lib/preco";
 
 const isPremiado = (text = "") => /pr[eê]mio|premiad/i.test(text);
@@ -27,6 +28,14 @@ export default function DetalheProduto({ produto }) {
   const porKg = vendidoPorKg(produto);
   const passo = porKg ? passoKg(produto) : null;
   const totalLinha = precoUnitario(produto) * count;
+
+  useEffect(() => {
+    evento("view_item", {
+      currency: "BRL",
+      value: Number(produto.valor),
+      items: [itemGA(produto.id, produto.produto, produto.valor)],
+    });
+  }, [produto.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="bg-light py-12 md:py-16">

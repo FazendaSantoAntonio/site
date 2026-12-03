@@ -461,6 +461,17 @@ export default function PoliticaDePrivacidade() {
       </p>
       <br />
       <p>
+        Google Analytics: usamos o Google Analytics, serviço do Google, para
+        medir o uso do Site (páginas visitadas, produtos vistos, itens
+        adicionados ao carrinho e pedidos feitos). Esses cookies de análise só
+        são ativados depois que você clica em &quot;Aceitar&quot; no aviso de
+        cookies exibido no Site. Se você clicar em &quot;Recusar&quot;, nenhum
+        cookie de análise é instalado. Para mudar a sua escolha, limpe os dados
+        do Site no seu navegador e o aviso será exibido novamente. Os dados são
+        tratados pelo Google conforme a política de privacidade da empresa.
+      </p>
+      <br />
+      <p>
         Caso deseje recusar a instalação desses cookies no seu dispositivo e/ou
         optar pela remoção de cookies, você pode fazer isso pela configuração do
         seu navegador. Para mais explicações sobre como configurar a utilização
