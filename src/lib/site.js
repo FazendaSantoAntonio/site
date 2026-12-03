@@ -35,6 +35,7 @@ export const PONTOS_RETIRADA = [
     nome: "Loja de São Lourenço",
     rotulo: "Loja de São Lourenço/MG",
     endereco: "Rua Coronel José Justino, 824, Centro, São Lourenço/MG",
+    horario: "das 9h às 18h",
   },
 ];
 

@@ -290,6 +290,7 @@ export default function Carrinho() {
                     <span>
                       <strong className="block text-primary">{ponto.nome}</strong>
                       <span className="text-primary/70">{ponto.endereco}</span>
+                      {ponto.horario && <span className="block text-xs text-primary/70">Horário: {ponto.horario}</span>}
                     </span>
                   </label>
                 ))}

@@ -53,6 +53,7 @@ export default function FaleConosco() {
                 <span>
                   <strong className="block text-primary">Loja em São Lourenço/MG</strong>
                   Rua Coronel José Justino, 824, Centro
+                  <span className="block">Horário: das 9h às 18h</span>
                 </span>
               </p>
               <p className="mt-4 flex items-start gap-3 text-primary/80">
