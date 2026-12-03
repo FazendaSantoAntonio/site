@@ -83,6 +83,12 @@ const fazenda = {
   sameAs: NEGOCIO.redes,
   award: PREMIOS,
   knowsAbout: ['queijo artesanal', 'queijo de leite cru', 'queijos de Minas Gerais', 'Terras Altas da Mantiqueira'],
+  openingHoursSpecification: {
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+    opens: '08:00',
+    closes: '18:00',
+  },
   location: { '@id': `${SITE_URL}/#loja-sao-lourenco` },
 }
 
@@ -102,6 +108,12 @@ const lojaSaoLourenco = {
     addressRegion: 'MG',
     postalCode: '37470-000',
     addressCountry: 'BR',
+  },
+  openingHoursSpecification: {
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+    opens: '09:00',
+    closes: '18:00',
   },
 }
 

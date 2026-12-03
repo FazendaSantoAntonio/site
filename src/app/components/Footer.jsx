@@ -63,7 +63,7 @@ export default function Footer() {
             <span>
               <strong className="block font-semibold text-cream">Loja (São Lourenço/MG)</strong>
               Rua Coronel José Justino, 824, Centro
-              <span className="block">Horário: das 9h às 18h</span>
+              <span className="block">Horário: segunda a sábado, das 9h às 18h</span>
             </span>
           </p>
           <Link
