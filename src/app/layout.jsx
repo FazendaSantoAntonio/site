@@ -9,6 +9,7 @@ import localFont from 'next/font/local'
 import { AuthProvider } from './context/AuthContext'
 import { CartProvider } from './context/CartContext'
 import JsonLd from './components/JsonLd'
+import Analytics from './components/Analytics'
 import { NEGOCIO, PREMIOS, SITE_URL } from '../lib/site'
 
 config.autoAddCss = false
@@ -137,6 +138,7 @@ export default function RootLayout({ children }) {
             <Footer />
             <WhatsAppFlutuante />
             <CarrinhoToast />
+            <Analytics />
           </CartProvider>
         </AuthProvider>
       </body>

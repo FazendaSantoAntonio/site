@@ -13,11 +13,11 @@ const securityHeaders = [
 // legítimas, troque a chave por "Content-Security-Policy" para passar a bloquear.
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com https://www.googletagmanager.com",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://*.supabase.co",
+  "img-src 'self' data: blob: https://*.supabase.co https://www.google-analytics.com https://www.googletagmanager.com",
   "font-src 'self' data:",
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.pagar.me",
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.pagar.me https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com",
   "frame-src https://challenges.cloudflare.com",
   "frame-ancestors 'self'",
   "base-uri 'self'",
