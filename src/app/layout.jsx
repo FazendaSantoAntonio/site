@@ -100,6 +100,7 @@ const lojaSaoLourenco = {
     streetAddress: 'Rua Coronel José Justino, 824, Centro',
     addressLocality: 'São Lourenço',
     addressRegion: 'MG',
+    postalCode: '37470-000',
     addressCountry: 'BR',
   },
 }
