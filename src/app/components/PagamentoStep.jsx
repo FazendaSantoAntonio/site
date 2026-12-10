@@ -19,6 +19,8 @@ const PIX_CHAVE = (process.env.NEXT_PUBLIC_PIX_CHAVE || "").trim();
 // conta, fica só o Pix manual, para o cliente não clicar numa opção que falha.
 const PAGARME_ATIVO =
   !!process.env.NEXT_PUBLIC_PAGARME_PUBLIC_KEY && process.env.NEXT_PUBLIC_PAGARME_HABILITADO === "true";
+// Débito: flag própria, porque depende de liberação extra na Stone/Pagar.me.
+const DEBITO_ATIVO = PAGARME_ATIVO && process.env.NEXT_PUBLIC_PAGARME_DEBITO_HABILITADO === "true";
 const PIX_NOME = "Queijo Fazenda Santo Antônio";
 const PIX_CIDADE = "Alagoa";
 
@@ -147,7 +149,9 @@ export default function PagamentoStep({ order, profileCpf }) {
 
   // Acompanha o pedido sozinho: quando o webhook (Pix automático/boleto/cartão)
   // ou o admin (Pix manual) marcar como pago, a tela muda sem o cliente fazer nada.
-  const aguardando = (resultado?.tipo === "pix" || resultado?.tipo === "boleto") && statusAtual !== "pago";
+  const ehCartao = resultado?.tipo === "credit_card" || resultado?.tipo === "debit_card";
+  const cartaoEmAnalise = ehCartao && statusPagamento === "pendente";
+  const aguardando = (resultado?.tipo === "pix" || resultado?.tipo === "boleto" || cartaoEmAnalise) && statusAtual !== "pago";
   useEffect(() => {
     if (!aguardando) return;
     const inicio = Date.now();
@@ -198,18 +202,36 @@ export default function PagamentoStep({ order, profileCpf }) {
     );
   }
 
-  if (metodo === "credit_card" && statusPagamento === "falhou") {
+  if ((metodo === "credit_card" || metodo === "debit_card") && statusPagamento === "falhou") {
     return (
       <div className="flex flex-col items-center gap-4 text-center">
         <FontAwesomeIcon icon={faTriangleExclamation} className="text-4xl text-terracotta" />
         <h2 className="font-display text-2xl text-primary">Pagamento não aprovado</h2>
         <p className="max-w-sm text-primary/70">
-          O cartão foi recusado. Você pode tentar outro cartão ou escolher Pix/Boleto.
+          O cartão foi recusado. Você pode tentar outro cartão ou escolher outra forma de pagamento.
         </p>
         <button onClick={reiniciar} className="btn-primary">
           <FontAwesomeIcon icon={faArrowLeft} />
           Tentar de novo
         </button>
+      </div>
+    );
+  }
+
+  if (cartaoEmAnalise) {
+    return (
+      <div className="flex flex-col items-center gap-4 text-center">
+        <h2 className="font-display text-2xl text-primary">Pagamento em análise</h2>
+        <p className="max-w-sm text-primary/70">
+          O banco ainda está processando o pagamento. Esta tela atualiza sozinha quando for confirmado.
+        </p>
+        <button onClick={verificarPagamento} disabled={verificando} className="btn-outline text-sm">
+          <FontAwesomeIcon icon={faArrowRotateRight} className={verificando ? "animate-spin" : ""} />
+          {verificando ? "Verificando..." : "Verificar agora"}
+        </button>
+        <Link href={`https://wa.me/5535998647172?text=${mensagemWhats}`} target="_blank" className="text-xs font-semibold text-terracotta">
+          Falar no WhatsApp
+        </Link>
       </div>
     );
   }
@@ -264,7 +286,9 @@ export default function PagamentoStep({ order, profileCpf }) {
   if (mostrarFormCartao) {
     return (
       <div className="flex flex-col items-center gap-4 text-center">
-        <h2 className="font-display text-2xl text-primary">Pagar com cartão</h2>
+        <h2 className="font-display text-2xl text-primary">
+          {mostrarFormCartao === "debit_card" ? "Pagar com cartão de débito" : "Pagar com cartão de crédito"}
+        </h2>
         {!profileCpf && (
           <input
             value={cpf}
@@ -277,7 +301,8 @@ export default function PagamentoStep({ order, profileCpf }) {
         <CardPaymentForm
           processando={processando}
           valorTotal={order.total}
-          onToken={(token, installments) => criarPagamento("credit_card", token, installments)}
+          debito={mostrarFormCartao === "debit_card"}
+          onToken={(token, installments) => criarPagamento(mostrarFormCartao, token, installments)}
         />
         {erro && (
           <p className="flex items-center gap-2 text-sm text-terracotta">
@@ -335,9 +360,24 @@ export default function PagamentoStep({ order, profileCpf }) {
                   return;
                 }
                 setErro("");
-                setMostrarFormCartao(true);
+                setMostrarFormCartao("credit_card");
               }}
             />
+            {DEBITO_ATIVO && (
+              <OpcaoPagamento
+                icon={faCreditCard}
+                titulo="Cartão de débito"
+                detalhe="Débito à vista"
+                onClick={() => {
+                  if (!cpfValido()) {
+                    setErro("Informe um CPF válido para continuar.");
+                    return;
+                  }
+                  setErro("");
+                  setMostrarFormCartao("debit_card");
+                }}
+              />
+            )}
             <OpcaoPagamento
               icon={faBarcode}
               titulo="Boleto"

@@ -71,8 +71,8 @@ function buildItems(order) {
 
 /**
  * Cria um pedido no Pagar.me com a forma de pagamento escolhida.
- * paymentMethod: 'pix' | 'boleto' | 'credit_card'
- * cardToken: obrigatório apenas para credit_card (gerado no navegador com a chave pública)
+ * paymentMethod: 'pix' | 'boleto' | 'credit_card' | 'debit_card'
+ * cardToken: obrigatório para credit_card e debit_card (gerado no navegador com a chave pública)
  */
 export async function criarPedidoPagamento({ order, comprador, paymentMethod, cardToken, installments }) {
   const payment = { payment_method: paymentMethod };
@@ -89,6 +89,14 @@ export async function criarPedidoPagamento({ order, comprador, paymentMethod, ca
     payment.credit_card = {
       card_token: cardToken,
       installments: Math.min(Math.max(Number(installments) || 1, 1), 12),
+      statement_descriptor: "FAZENDASTOANTONIO",
+    };
+  } else if (paymentMethod === "debit_card") {
+    // Débito sem autenticação 3DS (modalidade "pinless"): só funciona com cartões
+    // de emissores habilitados e se a conta Pagar.me/Stone tiver o débito liberado.
+    if (!cardToken) throw new Error("cardToken é obrigatório para pagamento com cartão.");
+    payment.debit_card = {
+      card_token: cardToken,
       statement_descriptor: "FAZENDASTOANTONIO",
     };
   } else {

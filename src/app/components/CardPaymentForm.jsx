@@ -8,7 +8,7 @@ const formatarNumero = (v) => v.replace(/\D/g, "").slice(0, 16).replace(/(\d{4})
 const formatarValidade = (v) => v.replace(/\D/g, "").slice(0, 4).replace(/(\d{2})(?=\d)/, "$1/");
 const formatBRL = (v) => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-export default function CardPaymentForm({ onToken, processando, valorTotal }) {
+export default function CardPaymentForm({ onToken, processando, valorTotal, debito = false }) {
   const [numero, setNumero] = useState("");
   const [nome, setNome] = useState("");
   const [validade, setValidade] = useState("");
@@ -38,7 +38,7 @@ export default function CardPaymentForm({ onToken, processando, valorTotal }) {
     setTokenizando(true);
     try {
       const token = await tokenizarCartao({ numero, nome, mes, ano, cvv });
-      onToken(token, parcelas);
+      onToken(token, debito ? 1 : parcelas);
     } catch (e) {
       setErro(e.message);
     } finally {
@@ -82,6 +82,7 @@ export default function CardPaymentForm({ onToken, processando, valorTotal }) {
         />
       </div>
 
+      {!debito && (
       <div>
         <label className="mb-1 block text-left text-xs font-medium text-primary/70">Parcelas</label>
         <select
@@ -98,6 +99,7 @@ export default function CardPaymentForm({ onToken, processando, valorTotal }) {
           ))}
         </select>
       </div>
+      )}
 
       {erro && (
         <p className="flex items-center gap-2 text-sm text-terracotta">
@@ -108,11 +110,13 @@ export default function CardPaymentForm({ onToken, processando, valorTotal }) {
 
       <button type="submit" disabled={tokenizando || processando} className="btn-primary justify-center disabled:opacity-60">
         <FontAwesomeIcon icon={faCreditCard} />
-        {tokenizando ? "Validando cartão..." : processando ? "Processando pagamento..." : "Pagar com cartão"}
+        {tokenizando ? "Validando cartão..." : processando ? "Processando pagamento..." : debito ? "Pagar com débito" : "Pagar com cartão"}
       </button>
-      <p className="text-center text-xs text-primary/70">
-        Valores das parcelas são estimados sem juros; o valor final pode variar conforme as taxas do cartão.
-      </p>
+      {!debito && (
+        <p className="text-center text-xs text-primary/70">
+          Valores das parcelas são estimados sem juros; o valor final pode variar conforme as taxas do cartão.
+        </p>
+      )}
     </form>
   );
 }

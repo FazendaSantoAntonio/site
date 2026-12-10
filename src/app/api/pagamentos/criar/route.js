@@ -3,7 +3,7 @@ import { supabaseAdmin, usuarioDaRequisicao } from "../../../../lib/servidor";
 
 export const dynamic = "force-dynamic";
 
-function extrairDadosExibicao(pagarmeOrder) {
+function extrairDadosExibicao(pagarmeOrder, paymentMethod) {
   const charge = pagarmeOrder.charges?.[0];
   const transacao = charge?.last_transaction;
   if (!transacao) return null;
@@ -15,7 +15,7 @@ function extrairDadosExibicao(pagarmeOrder) {
     return { tipo: "boleto", url: transacao.url, linhaDigitavel: transacao.line, codigoBarras: transacao.barcode, vencimento: transacao.due_at };
   }
   return {
-    tipo: "credit_card",
+    tipo: paymentMethod === "debit_card" ? "debit_card" : "credit_card",
     status: transacao.status,
     mensagem: transacao.acquirer_message,
     parcelas: transacao.installments,
@@ -30,14 +30,14 @@ function statusPagamento(pagarmeOrder) {
   return "pendente";
 }
 
-// Pix, boleto e cartão via Pagar.me. (O Pix estático/manual é gerado no navegador.)
+// Pix, boleto e cartão (crédito/débito) via Pagar.me. (O Pix estático/manual é gerado no navegador.)
 export async function POST(request) {
   try {
     const user = await usuarioDaRequisicao(request);
     if (!user) return Response.json({ error: "Não autenticado." }, { status: 401 });
 
     const { orderId, paymentMethod, cardToken, cpf, installments } = await request.json();
-    if (!orderId || !["pix", "boleto", "credit_card"].includes(paymentMethod)) {
+    if (!orderId || !["pix", "boleto", "credit_card", "debit_card"].includes(paymentMethod)) {
       return Response.json({ error: "Pedido ou forma de pagamento inválidos." }, { status: 400 });
     }
 
@@ -82,7 +82,7 @@ export async function POST(request) {
     });
 
     const novoStatus = statusPagamento(pagarmeOrder);
-    const dadosExibicao = extrairDadosExibicao(pagarmeOrder);
+    const dadosExibicao = extrairDadosExibicao(pagarmeOrder, paymentMethod);
 
     await supabase
       .from("orders")
