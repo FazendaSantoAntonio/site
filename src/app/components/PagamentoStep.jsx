@@ -355,7 +355,7 @@ export default function PagamentoStep({ order, profileCpf }) {
             <OpcaoPagamento
               icon={faCreditCard}
               titulo="Cartão de crédito"
-              detalhe="Em até 12x"
+              detalhe="Em até 3x"
               onClick={() => {
                 if (!cpfValido()) {
                   setErro("Informe um CPF válido para continuar.");

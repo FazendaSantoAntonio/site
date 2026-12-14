@@ -4,6 +4,9 @@ import { tokenizarCartao } from "../../lib/pagarmeClient";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCreditCard, faTriangleExclamation } from "@fortawesome/free-solid-svg-icons";
 
+// máximo de parcelas aceito pela loja (o servidor também limita)
+export const MAX_PARCELAS = 3;
+
 const formatarNumero = (v) => v.replace(/\D/g, "").slice(0, 16).replace(/(\d{4})(?=\d)/g, "$1 ");
 const formatarValidade = (v) => v.replace(/\D/g, "").slice(0, 4).replace(/(\d{2})(?=\d)/, "$1/");
 const formatBRL = (v) => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -101,7 +104,7 @@ export default function CardPaymentForm({ onToken, processando, valorTotal, debi
           onChange={(e) => setParcelas(Number(e.target.value))}
           className="w-full rounded-lg border border-cardBorder bg-white px-4 py-2.5 outline-none focus:border-gold"
         >
-          {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => (
+          {Array.from({ length: MAX_PARCELAS }, (_, i) => i + 1).map((n) => (
             <option key={n} value={n}>
               {n === 1
                 ? `À vista &mdash; ${formatBRL(valorTotal)}`.replace("&mdash;", "—")

@@ -103,7 +103,7 @@ export async function criarPedidoPagamento({ order, comprador, paymentMethod, ca
     if (!cardToken) throw new Error("cardToken é obrigatório para pagamento com cartão.");
     payment.credit_card = {
       card_token: cardToken,
-      installments: Math.min(Math.max(Number(installments) || 1, 1), 12),
+      installments: Math.min(Math.max(Number(installments) || 1, 1), 3),
       statement_descriptor: "SANTOANTONIO",
       // o endereço de cobrança não vai dentro do token: precisa ser enviado aqui
       card: { billing_address: buildEndereco(comprador.endereco) },
