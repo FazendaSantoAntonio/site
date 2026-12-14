@@ -68,6 +68,34 @@ export async function POST(request) {
       await supabase.from("profiles").update({ cpf: documentoCpf }).eq("id", user.id);
     }
 
+    // Endereço de cobrança: o de entrega do pedido; se for retirada, o último
+    // endereço salvo do cliente; sem nenhum, o do ponto de retirada.
+    let enderecoCobranca = null;
+    if (order.address_id) {
+      const { data } = await supabase.from("addresses").select("*").eq("id", order.address_id).maybeSingle();
+      enderecoCobranca = data;
+    }
+    if (!enderecoCobranca) {
+      const { data } = await supabase
+        .from("addresses")
+        .select("*")
+        .eq("profile_id", user.id)
+        .order("is_default", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      enderecoCobranca = data;
+    }
+    if (!enderecoCobranca) {
+      enderecoCobranca = {
+        street: "Estrada Alagoa-Itamonte",
+        number: "KM 2",
+        neighborhood: "Prateado",
+        city: "Alagoa",
+        state: "MG",
+        cep: "37458000",
+      };
+    }
+
     const pagarmeOrder = await criarPedidoPagamento({
       order,
       comprador: {
@@ -75,6 +103,7 @@ export async function POST(request) {
         email: emailComprador,
         cpf: documentoCpf,
         telefone: order.profiles?.phone,
+        endereco: enderecoCobranca,
       },
       paymentMethod,
       cardToken,

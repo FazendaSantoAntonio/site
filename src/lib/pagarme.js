@@ -37,7 +37,20 @@ async function pagarmeRequest(path, options = {}) {
 
 const onlyDigits = (value) => (value || "").replace(/\D/g, "");
 
-function buildCustomer({ nome, email, cpf, telefone }) {
+// Endereço no formato do Pagar.me (line_1 = "número, rua, bairro").
+function buildEndereco(e) {
+  if (!e) return undefined;
+  return {
+    line_1: [e.number, e.street, e.neighborhood].filter(Boolean).join(", "),
+    line_2: e.complement || undefined,
+    zip_code: onlyDigits(e.cep),
+    city: e.city,
+    state: e.state,
+    country: "BR",
+  };
+}
+
+function buildCustomer({ nome, email, cpf, telefone, endereco }) {
   const telefoneDigits = onlyDigits(telefone);
   return {
     name: nome,
@@ -45,6 +58,7 @@ function buildCustomer({ nome, email, cpf, telefone }) {
     type: "individual",
     document: onlyDigits(cpf),
     document_type: "CPF",
+    address: buildEndereco(endereco),
     phones: telefoneDigits
       ? {
           mobile_phone: {
@@ -91,6 +105,8 @@ export async function criarPedidoPagamento({ order, comprador, paymentMethod, ca
       card_token: cardToken,
       installments: Math.min(Math.max(Number(installments) || 1, 1), 12),
       statement_descriptor: "FAZENDASTOANTONIO",
+      // o endereço de cobrança não vai dentro do token: precisa ser enviado aqui
+      card: { billing_address: buildEndereco(comprador.endereco) },
     };
   } else if (paymentMethod === "debit_card") {
     // Débito sem autenticação 3DS (modalidade "pinless"): só funciona com cartões
@@ -99,6 +115,7 @@ export async function criarPedidoPagamento({ order, comprador, paymentMethod, ca
     payment.debit_card = {
       card_token: cardToken,
       statement_descriptor: "FAZENDASTOANTONIO",
+      card: { billing_address: buildEndereco(comprador.endereco) },
     };
   } else {
     throw new Error(`Forma de pagamento inválida: ${paymentMethod}`);
