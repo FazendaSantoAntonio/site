@@ -338,22 +338,20 @@ export default function PagamentoStep({ order, profileCpf }) {
             maxLength={14}
             className="mt-1 w-full rounded-lg border border-cardBorder bg-white px-4 py-2.5 outline-none focus:border-gold"
           />
-          <p className="mt-1 text-xs text-primary/70">Exigido pelo banco para Pix automático, boleto e cartão.</p>
+          <p className="mt-1 text-xs text-primary/70">Exigido pelo banco para boleto e cartão.</p>
         </div>
       )}
 
       <div className="flex w-full max-w-sm flex-col gap-3 text-left">
-        {PAGARME_ATIVO ? (
+        <OpcaoPagamento
+          icon={faQrcode}
+          titulo="Pix"
+          detalhe="QR Code e copia e cola · confirmamos após o comprovante"
+          destaque={PIX_CHAVE ? "Recomendado" : "Indisponível"}
+          onClick={gerarPixEstatico}
+        />
+        {PAGARME_ATIVO && (
           <>
-            <OpcaoPagamento
-              icon={faQrcode}
-              titulo="Pix"
-              detalhe="Confirmação automática em segundos"
-              destaque="Recomendado"
-              carregando={processando && metodo === "pix"}
-              disabled={processando}
-              onClick={() => criarPagamento("pix")}
-            />
             <OpcaoPagamento
               icon={faCreditCard}
               titulo="Cartão de crédito"
@@ -390,20 +388,7 @@ export default function PagamentoStep({ order, profileCpf }) {
               disabled={processando}
               onClick={() => criarPagamento("boleto")}
             />
-            {PIX_CHAVE && (
-              <button onClick={gerarPixEstatico} className="self-center text-xs font-semibold text-terracotta underline">
-                Pix direto na chave da fazenda (confirmação manual, com comprovante)
-              </button>
-            )}
           </>
-        ) : (
-          <OpcaoPagamento
-            icon={faQrcode}
-            titulo="Pix"
-            detalhe="QR Code e copia e cola · confirmamos após o comprovante"
-            destaque={PIX_CHAVE ? "Recomendado" : "Indisponível"}
-            onClick={gerarPixEstatico}
-          />
         )}
       </div>
 
