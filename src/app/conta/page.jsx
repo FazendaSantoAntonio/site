@@ -12,6 +12,7 @@ import {
   faBoxOpen,
 } from "@fortawesome/free-solid-svg-icons";
 import AddressForm from "../components/AddressForm";
+import PagamentoStep from "../components/PagamentoStep";
 
 const statusLabel = {
   pendente: "Pendente",
@@ -29,6 +30,9 @@ export default function Conta() {
   const [addresses, setAddresses] = useState([]);
   const [showAddressForm, setShowAddressForm] = useState(false);
   const [dataLoading, setDataLoading] = useState(true);
+  const [pagando, setPagando] = useState(null); // pedido pendente aberto para pagar
+  const [cancelando, setCancelando] = useState(null);
+  const [erroPedido, setErroPedido] = useState("");
 
   useEffect(() => {
     if (!loading && !user) {
@@ -36,19 +40,45 @@ export default function Conta() {
     }
   }, [loading, user, router]);
 
+  async function carregarPedidos() {
+    if (!user) return;
+    const { data } = await supabase
+      .from("orders")
+      .select("*, order_items(*)")
+      .eq("profile_id", user.id)
+      .order("created_at", { ascending: false });
+    setOrders(data ?? []);
+  }
+
   useEffect(() => {
     async function loadData() {
       if (!user) return;
-      const [ordersRes, addressesRes] = await Promise.all([
-        supabase.from("orders").select("*, order_items(*)").eq("profile_id", user.id).order("created_at", { ascending: false }),
+      const [, addressesRes] = await Promise.all([
+        carregarPedidos(),
         supabase.from("addresses").select("*").eq("profile_id", user.id),
       ]);
-      setOrders(ordersRes.data ?? []);
       setAddresses(addressesRes.data ?? []);
       setDataLoading(false);
     }
     loadData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
+
+  async function cancelarPedido(order) {
+    if (!window.confirm("Cancelar este pedido? Ele ainda não foi pago.")) return;
+    setErroPedido("");
+    setCancelando(order.id);
+    const { data: sessao } = await supabase.auth.getSession();
+    const res = await fetch("/api/pedidos/cancelar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${sessao.session?.access_token}` },
+      body: JSON.stringify({ orderId: order.id }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) setErroPedido(data.error || "Não foi possível cancelar o pedido.");
+    await carregarPedidos();
+    setCancelando(null);
+  }
 
   if (loading || !user) {
     return (
@@ -85,6 +115,24 @@ export default function Conta() {
               Meus pedidos
             </h2>
 
+            {pagando && (
+              <div className="card-surface mt-4 p-6">
+                <PagamentoStep order={pagando} profileCpf={profile?.cpf} />
+                <div className="mt-4 text-center">
+                  <button
+                    onClick={() => {
+                      setPagando(null);
+                      carregarPedidos();
+                    }}
+                    className="text-xs font-medium text-primary/70"
+                  >
+                    Fechar e voltar aos pedidos
+                  </button>
+                </div>
+              </div>
+            )}
+            {erroPedido && <p className="mt-4 text-sm text-terracotta">{erroPedido}</p>}
+
             {dataLoading ? (
               <p className="mt-4 text-primary/70">Carregando pedidos...</p>
             ) : orders.length === 0 ? (
@@ -111,6 +159,26 @@ export default function Conta() {
                     <p className="mt-3 font-display text-lg text-terracotta">
                       {Number(order.total).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
                     </p>
+                    {order.status === "pendente" && order.payment_status !== "pago" && (
+                      <div className="mt-4 flex flex-wrap items-center gap-3">
+                        <button
+                          onClick={() => {
+                            setPagando(order);
+                            window.scrollTo({ top: 0, behavior: "smooth" });
+                          }}
+                          className="btn-primary text-sm"
+                        >
+                          Pagar agora
+                        </button>
+                        <button
+                          onClick={() => cancelarPedido(order)}
+                          disabled={cancelando === order.id}
+                          className="text-xs font-medium text-primary/70 underline disabled:opacity-60"
+                        >
+                          {cancelando === order.id ? "Cancelando..." : "Cancelar pedido"}
+                        </button>
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>

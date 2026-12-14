@@ -400,6 +400,10 @@ export default function PagamentoStep({ order, profileCpf }) {
       )}
 
       <p className="text-xs text-primary/70">
+        Se sair desta tela, o pedido fica salvo em <Link href="/conta" className="font-semibold text-terracotta">Minha conta</Link> para você pagar depois.
+      </p>
+
+      <p className="text-xs text-primary/70">
         Prefere combinar direto?{" "}
         <Link href={`https://wa.me/5535998647172?text=${mensagemWhats}`} target="_blank" className="font-semibold text-terracotta">
           Fale no WhatsApp
