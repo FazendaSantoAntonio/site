@@ -14,11 +14,9 @@ import {
 
 // Sem chave configurada o Pix fica indisponível (nunca usamos uma chave padrão no código).
 const PIX_CHAVE = (process.env.NEXT_PUBLIC_PIX_CHAVE || "").trim();
-// Pagar.me (Pix automático, cartão e boleto) só aparece quando a chave pública
-// existe E NEXT_PUBLIC_PAGARME_HABILITADO=true. Enquanto a Stone não libera a
-// conta, fica só o Pix manual, para o cliente não clicar numa opção que falha.
-const PAGARME_ATIVO =
-  !!process.env.NEXT_PUBLIC_PAGARME_PUBLIC_KEY && process.env.NEXT_PUBLIC_PAGARME_HABILITADO === "true";
+// Pagar.me (Pix automático, cartão e boleto) aparece sempre que a chave pública
+// está configurada na Vercel. Sem a chave, fica só o Pix manual.
+const PAGARME_ATIVO = !!process.env.NEXT_PUBLIC_PAGARME_PUBLIC_KEY;
 // Débito: flag própria, porque depende de liberação extra na Stone/Pagar.me.
 const DEBITO_ATIVO = PAGARME_ATIVO && process.env.NEXT_PUBLIC_PAGARME_DEBITO_HABILITADO === "true";
 const PIX_NOME = "Queijo Fazenda Santo Antônio";
