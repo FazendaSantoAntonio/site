@@ -208,6 +208,9 @@ export default function PagamentoStep({ order, profileCpf }) {
         <p className="max-w-sm text-primary/70">
           O cartão foi recusado. Você pode tentar outro cartão ou escolher outra forma de pagamento.
         </p>
+        {resultado?.mensagem && (
+          <p className="max-w-sm text-xs text-primary/70">Motivo informado pelo banco: {resultado.mensagem}</p>
+        )}
         <button onClick={reiniciar} className="btn-primary">
           <FontAwesomeIcon icon={faArrowLeft} />
           Tentar de novo

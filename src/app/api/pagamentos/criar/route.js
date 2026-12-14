@@ -84,6 +84,22 @@ export async function POST(request) {
     const novoStatus = statusPagamento(pagarmeOrder);
     const dadosExibicao = extrairDadosExibicao(pagarmeOrder, paymentMethod);
 
+    if (novoStatus === "falhou") {
+      // motivo real da recusa nos logs da Vercel (sem dados do cartão)
+      const t = pagarmeOrder.charges?.[0]?.last_transaction;
+      console.error("PAGAMENTO-RECUSADO", JSON.stringify({
+        pedido: orderId,
+        metodo: paymentMethod,
+        statusPedido: pagarmeOrder.status,
+        statusTransacao: t?.status,
+        adquirente: t?.acquirer_name,
+        codigoRetorno: t?.acquirer_return_code,
+        mensagem: t?.acquirer_message,
+        erros: t?.gateway_response?.errors,
+        antifraude: t?.antifraud_response?.status ?? pagarmeOrder.charges?.[0]?.antifraud_response?.status,
+      }));
+    }
+
     await supabase
       .from("orders")
       .update({
