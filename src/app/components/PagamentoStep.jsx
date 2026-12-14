@@ -255,7 +255,10 @@ export default function PagamentoStep({ order, profileCpf }) {
           {verificando ? "Verificando..." : "Já paguei, verificar"}
         </button>
         <p className="text-xs text-primary/70">
-          Pague <strong>{formatBRL(order.total)}</strong>. A confirmação do Pix é manual: envie o comprovante para agilizar.{" "}
+          Pague <strong>{formatBRL(order.total)}</strong>.{" "}
+          {resultado.expiraEm
+            ? "A confirmação é automática, em poucos segundos. Esta tela atualiza sozinha. "
+            : "A confirmação do Pix é manual: envie o comprovante para agilizar. "}
           <Link href={`https://wa.me/5535998647172?text=${mensagemWhats}`} target="_blank" className="font-semibold text-terracotta">
             Enviar no WhatsApp
           </Link>
