@@ -63,6 +63,7 @@ function buildItems(order) {
   return [
     {
       amount: Math.round(Number(order.total) * 100),
+      code: String(order.id).slice(0, 8), // o Pagar.me exige um código em cada item
       description: `Pedido #${order.id.slice(0, 8)} - Fazenda Santo Antonio`,
       quantity: 1,
     },
