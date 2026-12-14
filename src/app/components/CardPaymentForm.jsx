@@ -26,6 +26,17 @@ export default function CardPaymentForm({ onToken, processando, valorTotal, debi
       setErro("Validade inválida. Use o formato MM/AA.");
       return;
     }
+    const hoje = new Date();
+    const mesNum = Number(mes);
+    const anoNum = 2000 + Number(ano);
+    if (mesNum < 1 || mesNum > 12) {
+      setErro("Mês de validade inválido (use 01 a 12).");
+      return;
+    }
+    if (anoNum < hoje.getFullYear() || (anoNum === hoje.getFullYear() && mesNum < hoje.getMonth() + 1)) {
+      setErro("Cartão vencido. Confira a validade (MM/AA).");
+      return;
+    }
     if (numero.replace(/\s/g, "").length < 13) {
       setErro("Número do cartão inválido.");
       return;
