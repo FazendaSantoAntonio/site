@@ -389,7 +389,7 @@ export default function PagamentoStep({ order, profileCpf }) {
             />
             {PIX_CHAVE && (
               <button onClick={gerarPixEstatico} className="self-center text-xs font-semibold text-terracotta underline">
-                Prefiro pagar com Pix e enviar o comprovante
+                Pix direto na chave da fazenda (confirmação manual, com comprovante)
               </button>
             )}
           </>
