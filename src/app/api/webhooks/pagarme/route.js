@@ -1,5 +1,6 @@
 import { supabaseAdmin } from "../../../../lib/servidor";
 import { buscarPedidoPagamento } from "../../../../lib/pagarme";
+import { marcarPagoENotificar } from "../../../../lib/telegram";
 
 function statusPagamento(status) {
   if (status === "paid") return "pago";
@@ -33,6 +34,8 @@ export async function POST(request) {
 
     const novoStatusPagamento = statusPagamento(pagarmeOrder.status);
     const supabase = supabaseAdmin();
+
+    if (novoStatusPagamento === "pago") await marcarPagoENotificar(supabase, nossoOrderId);
 
     const atualizacao = { payment_status: novoStatusPagamento };
     if (novoStatusPagamento === "pago") atualizacao.status = "pago";

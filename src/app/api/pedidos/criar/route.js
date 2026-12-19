@@ -1,3 +1,4 @@
+import { notificarPedido } from "../../../../lib/telegram";
 import { pontoRetirada } from "../../../../lib/site";
 import { supabaseAdmin, usuarioDaRequisicao } from "../../../../lib/servidor";
 import { cotarFrete, FRETE_GRATIS_A_PARTIR_DE } from "../../../../lib/frete";
@@ -139,6 +140,8 @@ export async function POST(request) {
     await supabase.from("orders").delete().eq("id", order.id);
     return erro("Não foi possível registrar os itens do pedido.", 500);
   }
+
+  await notificarPedido(supabase, order.id, "criado");
 
   return Response.json({ order });
 }

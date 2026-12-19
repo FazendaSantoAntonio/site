@@ -1,4 +1,5 @@
 import { criarPedidoPagamento } from "../../../../lib/pagarme";
+import { marcarPagoENotificar } from "../../../../lib/telegram";
 import { supabaseAdmin, usuarioDaRequisicao } from "../../../../lib/servidor";
 
 export const dynamic = "force-dynamic";
@@ -128,6 +129,8 @@ export async function POST(request) {
         antifraude: t?.antifraud_response?.status ?? pagarmeOrder.charges?.[0]?.antifraud_response?.status,
       }));
     }
+
+    if (novoStatus === "pago") await marcarPagoENotificar(supabase, orderId, { payment_method: paymentMethod });
 
     await supabase
       .from("orders")
