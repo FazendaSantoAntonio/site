@@ -31,7 +31,7 @@ export async function notificarPedido(supabase, orderId, evento) {
   try {
     const { data: o } = await supabase
       .from("orders")
-      .select("*, profiles(full_name, phone)", order_items(titulo, quantidade)")
+      .select("*, profiles(full_name, phone), order_items(titulo, quantidade)")
       .eq("id", orderId)
       .maybeSingle();
     if (!o) return;
